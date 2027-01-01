@@ -1,6 +1,7 @@
 /** Example content for a desktop browser. On a TV the mock is never installed, so this does nothing. */
 import './vendor/homechooser.js';
 import './vendor/homechooser-mock.js';
+import { EXEC_URI } from './homebrew';
 
 export const isDemo = !!HomeChooser.mock;
 
@@ -38,14 +39,47 @@ if (mock) {
     { id: 'com.webos.app.hdmi3', inputId: 'HDMI_3', label: 'HDMI 3', port: 3, connected: false, params: {} },
     { id: 'com.webos.app.hdmi4', inputId: 'HDMI_4', label: 'HDMI 4', port: 4, connected: false, params: {} },
   ];
+  const pictures = new Map<string, string>();
   for (const [id, , color, glyph] of APPS) {
     const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${color}"/><text x="100" y="142" font-family="sans-serif" font-weight="700" font-size="120" fill="#fff" text-anchor="middle">${glyph}</text></svg>`;
+    pictures.set(id, picture);
     mock.batchIcons[`launchPointId:${id}_default#extraLargeIcon`] = {
       mimeType: 'image/svg+xml',
       dataUrl: 'data:image/svg+xml,' + encodeURIComponent(picture),
       byteLength: picture.length,
     };
   }
+
+  // Homebrew Channel, unless the address says `hbmock=absent`. It runs commands, see homebrew.ts.
+  const answerCommand = (command: string): string => {
+    if (command.includes('/listLaunchPoints')) {
+      const launchPoints = mock.launchPoints.map((point) => ({ ...point, icon: `/demo/${point.id}.svg` }));
+      return JSON.stringify({ returnValue: true, launchPoints });
+    }
+    if (command.includes('/running')) return JSON.stringify({ returnValue: true, running: mock.running });
+    if (command.includes('/getAllInputStatus')) {
+      const devices = mock.inputs.map(({ id, inputId, label, connected }) => ({
+        id: inputId,
+        appId: id,
+        label,
+        connected,
+      }));
+      return JSON.stringify({ returnValue: true, devices });
+    }
+    return pictures.get(/\/demo\/(.+)\.svg/.exec(command)?.[1] ?? '') ?? '';
+  };
+  const hasHomebrew = new URLSearchParams(location.search).get('hbmock') !== 'absent';
+  const askOthers = HomeChooser.lunaCall;
+  const lunaCall = async (uri: string, payload?: { command?: string }) => {
+    if (uri !== EXEC_URI || !hasHomebrew) return askOthers(uri, payload);
+    const answer = answerCommand(payload?.command ?? '');
+    return {
+      returnValue: true,
+      stdoutString: answer,
+      stdoutBytes: btoa(String.fromCharCode(...new TextEncoder().encode(answer))),
+    };
+  };
+  Object.assign(HomeChooser, { lunaCall });
 
   // Nobody can answer Home Chooser's question here, so the demo agrees at once.
   const launchAndAgree = HomeChooser.requestHome;

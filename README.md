@@ -32,8 +32,9 @@
 
 ## Установка
 
-Нужны телевизор LG с root, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) и
-[Home Chooser](https://github.com/webosbrew/home-chooser). Проверено на LG G5 с webOS 25. Рассчитано
+Нужны телевизор LG с root и [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
+[Home Chooser](https://github.com/webosbrew/home-chooser) нужен только для кнопки Home на пульте: без него Aura
+открывается как обычное приложение. Проверено на LG G5 с webOS 25. Рассчитано
 на webOS 5 и новее (телевизоры с 2020 года), но на других моделях не проверялось. На webOS 5 и 6 анимации,
 падающий снег и живые обои сначала выключены: их можно включить в «Настройки → Оформление → Анимации».
 
@@ -44,7 +45,7 @@
    ```
 
 2. Установите Aura из списка приложений. Новые версии появляются там же.
-3. Выберите Aura лаунчером в Home Chooser.
+3. Чтобы Aura открывалась кнопкой Home, установите из Homebrew Channel приложение Home Chooser и выберите в нём Aura.
 
 ## Управление
 
@@ -77,7 +78,7 @@ npm run package  # пакет .ipk в release/
 
 ## Благодарности
 
-- [Home Chooser](https://github.com/webosbrew/home-chooser): кнопка Home, список приложений и входов. Его клиент лежит в
+- [Home Chooser](https://github.com/webosbrew/home-chooser): кнопка Home, список приложений и входов (без него список даёт Homebrew Channel). Его клиент лежит в
   `src/platform/vendor` (Apache-2.0).
 - [Open-Meteo](https://open-meteo.com/): погода.
 - [Wikimedia Commons](WALLPAPERS.md): фотографии обоев (CC0).

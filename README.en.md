@@ -32,8 +32,9 @@ A launcher in the style of Apple TV for rooted LG webOS TVs
 
 ## Installation
 
-You need a rooted LG TV, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) and
-[Home Chooser](https://github.com/webosbrew/home-chooser). Tested on an LG G5 with webOS 25. Made for
+You need a rooted LG TV with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
+[Home Chooser](https://github.com/webosbrew/home-chooser) is only needed for the Home button of the remote: without
+it, Aura opens like any other app. Tested on an LG G5 with webOS 25. Made for
 webOS 5 and later (TVs from 2020 on), but not tested on other models. On webOS 5 and 6 animations, falling
 snow and live wallpapers are off at first: turn them on in Settings → Appearance → Animations.
 
@@ -44,7 +45,7 @@ snow and live wallpapers are off at first: turn them on in Settings → Appearan
    ```
 
 2. Install Aura from the list of apps. New versions appear there too.
-3. Choose Aura as the launcher in Home Chooser.
+3. To open Aura with the Home button, install Home Chooser from Homebrew Channel and choose Aura in it.
 
 ## Development
 
@@ -62,7 +63,7 @@ The other documents are in Russian: [architecture](ARCHITECTURE.md), [contributi
 
 ## Credits
 
-- [Home Chooser](https://github.com/webosbrew/home-chooser): the Home button, the lists of apps and inputs. Its client is
+- [Home Chooser](https://github.com/webosbrew/home-chooser): the Home button, the lists of apps and inputs (without it Homebrew Channel gives the lists). Its client is
   in `src/platform/vendor` (Apache-2.0).
 - [Open-Meteo](https://open-meteo.com/): weather.
 - [Wikimedia Commons](WALLPAPERS.md): wallpaper photos (CC0).

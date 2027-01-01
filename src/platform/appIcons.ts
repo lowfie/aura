@@ -1,5 +1,6 @@
-/** App icons, read through Home Chooser because a web app cannot open other apps' files. */
+/** App icons, read through Home Chooser or Homebrew Channel because a web app cannot open other apps' files. */
 import { createSignal } from '../core/signal';
+import { readPicture } from './homebrew';
 import type { AppItem } from './homeChooser';
 
 export interface AppIcon {
@@ -10,6 +11,8 @@ export interface AppIcon {
 }
 
 const BATCH = 32;
+/** Homebrew Channel starts a program for each file. */
+const FILES_AT_ONCE = 3;
 const MAX_STALLS = 3;
 const RETRIES_MS = [4000, 15_000, 60_000];
 /** Largest first; the first two need API level 3. */
@@ -43,11 +46,34 @@ function retry(apps: AppItem[], attempt: number): void {
 
 /** Returns the apps that are left without an icon. */
 async function loadAnySize(apps: AppItem[]): Promise<AppItem[]> {
-  let wanted = apps;
+  const failed = await loadFiles(apps.filter((app) => app.iconFiles));
+  let wanted = apps.filter((app) => !app.iconFiles);
   for (const size of HomeChooser.supports(3) ? SIZES : SIZES.slice(2)) {
     if (wanted.length) wanted = await loadSize(wanted, size);
   }
-  return wanted;
+  return [...failed, ...wanted];
+}
+
+/** Reads the icons from their files and returns the apps that are left without one. */
+async function loadFiles(apps: AppItem[]): Promise<AppItem[]> {
+  const queue = [...apps];
+  const failed: AppItem[] = [];
+  async function work(): Promise<void> {
+    for (let app = queue.shift(); app; app = queue.shift()) if (!(await loadFile(app))) failed.push(app);
+  }
+  await Promise.all(Array.from({ length: FILES_AT_ONCE }, work));
+  return failed;
+}
+
+async function loadFile({ key, iconFiles = [] }: AppItem): Promise<boolean> {
+  for (const path of iconFiles) {
+    try {
+      if (await store(key, await readPicture(path))) return true;
+    } catch (error) {
+      console.warn('icon', path, error); // the next size may be there
+    }
+  }
+  return false;
 }
 
 /** Loads one size and returns the apps that do not have it. */

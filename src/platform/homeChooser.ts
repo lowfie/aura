@@ -1,10 +1,13 @@
 /**
- * Live data about the TV from Home Chooser: apps, inputs, running apps and whether Aura is the home screen.
+ * Live data about the TV: apps, inputs, running apps and whether Aura is the home screen. Home Chooser reports
+ * them with every change. Without it they are read through Homebrew Channel; only the Home button needs it then.
  * API: https://github.com/webosbrew/home-chooser/blob/HEAD/docs/launcher-api.md
  */
 import './vendor/homechooser.js';
 import './demo';
+import { within } from '../core/async';
 import { createSignal } from '../core/signal';
+import { readInputs, readLaunchPoints, readRunning } from './homebrew';
 
 export interface AppItem {
   /** Launch point id: one app can have several, for example browser bookmarks. */
@@ -15,6 +18,8 @@ export interface AppItem {
   color?: string;
   /** Path of the icon file; a new path means a new icon. */
   iconPath?: string;
+  /** All sizes of the icon, largest first, when Aura reads the files itself. */
+  iconFiles?: string[];
   removable: boolean;
   isBookmark: boolean;
 }
@@ -27,13 +32,16 @@ export interface InputItem {
   connected: boolean;
 }
 
-/** What stops Aura from working with the TV; each one is also a text key. */
-export type Problem = 'noHC' | 'noRoot' | 'noPerm';
+/** What is missing in Home Chooser for the Home button; each one is also a text key. */
+export type HomeProblem = 'noHC' | 'noRoot' | 'noPerm';
+/** Neither Home Chooser nor Homebrew Channel tells which apps there are; also a text key. */
+export type Problem = 'noApps';
 
 export const tv = {
   /** The first answer has arrived, good or bad. */
   ready: false,
   problem: null as Problem | null,
+  homeProblem: null as HomeProblem | null,
   isHome: false,
   apps: [] as AppItem[],
   inputs: [] as InputItem[],
@@ -43,23 +51,73 @@ export const tvChanged = createSignal();
 
 const MIN_API_LEVEL = 2;
 const RETRY_MS = 5000;
+/** Without Home Chooser all works but the Home button: no hurry to ask for it again. */
+const HOME_RETRY_MS = 60_000;
+/** The client itself would wait for more than a minute. */
+const ANSWER_LIMIT_MS = 6000;
 /** Inputs come from listInputs, so their apps are left out of the app list. */
 const INPUT_APP = /^com\.webos\.app\.(hdmi\d|externalinput)/;
 
-/** Checks the state of Home Chooser and subscribes to its lists. Safe to call again at any time. */
+/** Checks the state of Home Chooser and gets the lists, from it or without it. Safe to call again at any time. */
 export async function refreshTv(): Promise<void> {
+  clearTimeout(retryTimer);
+  await checkHomeChooser();
+  if (tv.homeProblem) await readLists();
+  else {
+    tv.problem = null;
+    subscribeToLists();
+  }
+  announce();
+}
+
+async function checkHomeChooser(): Promise<void> {
   try {
-    const info = await HomeChooser.getInfo();
+    const info = await within(ANSWER_LIMIT_MS, HomeChooser.getInfo());
     tv.isHome = info.isSelectedHome;
-    tv.problem = findProblem(info);
+    tv.homeProblem = findHomeProblem(info);
   } catch (error) {
     console.warn('Home Chooser', error);
     tv.isHome = false;
-    tv.problem = 'noHC';
+    tv.homeProblem = 'noHC';
   }
-  if (tv.problem) tv.ready = true;
-  else subscribeToLists();
-  announce();
+}
+
+/** Reads everything once through Homebrew Channel. Only the apps are a must. */
+async function readLists(): Promise<void> {
+  const [apps, inputs, running] = await Promise.all([
+    attempt('apps', readLaunchPoints()),
+    attempt('inputs', readInputs()),
+    attempt('running', readRunning()),
+  ]);
+  if (apps) setApps(apps, true);
+  if (inputs) setInputs(inputs);
+  if (running) setRunning(running);
+  // Apps known from before, for example while Home Chooser is being updated, are better than none.
+  tv.problem = apps || tv.apps.length ? null : 'noApps';
+  tv.ready = true;
+  retryLater(tv.problem ? RETRY_MS : HOME_RETRY_MS);
+}
+
+async function attempt<T>(name: string, call: Promise<T>): Promise<T | null> {
+  try {
+    return await within(ANSWER_LIMIT_MS, call);
+  } catch (error) {
+    console.warn('Homebrew Channel', name, error);
+    return null;
+  }
+}
+
+function setApps(points: HomeChooser.LaunchPoint[], withFiles = false): void {
+  tv.apps = points.filter(isOrdinaryApp).map((point) => toAppItem(point, withFiles));
+  tv.ready = true;
+}
+
+function setInputs(inputs: HomeChooser.Input[]): void {
+  tv.inputs = inputs.map(toInputItem);
+}
+
+function setRunning(running: HomeChooser.RunningApp[]): void {
+  tv.running = new Set(running.map((app) => app.id ?? ''));
 }
 
 let announced = '';
@@ -72,7 +130,7 @@ function announce(): void {
   tvChanged.emit();
 }
 
-function findProblem(info: HomeChooser.GetInfoResult): Problem | null {
+function findHomeProblem(info: HomeChooser.GetInfoResult): HomeProblem | null {
   if (!(info.apiVersion >= MIN_API_LEVEL)) return 'noHC';
   if (!info.root) return 'noRoot';
   if (!info.permitted) return 'noPerm';
@@ -84,41 +142,29 @@ function findProblem(info: HomeChooser.GetInfoResult): Problem | null {
 const active = new Set<string>();
 let retryTimer = 0;
 
+/** Out of view there is no need: the return asks anyway. */
+function retryLater(delay: number): void {
+  clearTimeout(retryTimer);
+  retryTimer = window.setTimeout(() => {
+    if (!document.hidden) void refreshTv();
+  }, delay);
+}
+
 function subscribeToLists(): void {
   keepSubscribed('listLaunchPoints', (onEnd) =>
-    HomeChooser.subscribe(
-      'listLaunchPoints',
-      null,
-      ({ launchPoints }) => {
-        tv.apps = launchPoints.filter(isOrdinaryApp).map(toAppItem);
-        tv.ready = true;
-        announce();
-      },
-      onEnd,
-    ),
+    HomeChooser.subscribe('listLaunchPoints', null, ({ launchPoints }) => changed(() => setApps(launchPoints)), onEnd),
   );
   keepSubscribed('listInputs', (onEnd) =>
-    HomeChooser.subscribe(
-      'listInputs',
-      null,
-      ({ inputs }) => {
-        tv.inputs = inputs.map(toInputItem);
-        announce();
-      },
-      onEnd,
-    ),
+    HomeChooser.subscribe('listInputs', null, ({ inputs }) => changed(() => setInputs(inputs)), onEnd),
   );
   keepSubscribed('listRunning', (onEnd) =>
-    HomeChooser.subscribe(
-      'listRunning',
-      null,
-      ({ running }) => {
-        tv.running = new Set(running.map((app) => app.id ?? ''));
-        announce();
-      },
-      onEnd,
-    ),
+    HomeChooser.subscribe('listRunning', null, ({ running }) => changed(() => setRunning(running)), onEnd),
   );
+}
+
+function changed(change: () => void): void {
+  change();
+  announce();
 }
 
 /** Opens a subscription once; when it breaks, checks everything again a little later. */
@@ -128,8 +174,9 @@ function keepSubscribed(method: string, open: (onEnd: (error: HomeChooser.HomeCh
   open((error) => {
     console.warn(method, error.source, error.errorCode, error.errorText);
     active.delete(method);
-    clearTimeout(retryTimer);
-    retryTimer = window.setTimeout(() => void refreshTv(), RETRY_MS);
+    // It answers for itself but not for the apps: then Homebrew Channel has to help at once.
+    if (method === 'listLaunchPoints' && !tv.ready) void readLists().then(announce);
+    retryLater(RETRY_MS);
   });
 }
 
@@ -138,13 +185,20 @@ type AppLaunchPoint = HomeChooser.LaunchPoint & { id: string };
 const isOrdinaryApp = (point: HomeChooser.LaunchPoint): point is AppLaunchPoint =>
   !!point.id && point.id !== HomeChooser.ownAppId() && !INPUT_APP.test(point.id);
 
-const toAppItem = (point: AppLaunchPoint): AppItem => ({
+/** Files that Homebrew Channel can read: some icons have no path, or an address instead of one. */
+function iconFiles({ extraLargeIcon, mediumLargeIcon, largeIcon, icon }: HomeChooser.LaunchPoint): string[] {
+  const paths = [extraLargeIcon, mediumLargeIcon, largeIcon, icon].map((path) => path?.replace(/^file:\/\//, '') ?? '');
+  return [...new Set(paths)].filter((path) => path.startsWith('/'));
+}
+
+const toAppItem = (point: AppLaunchPoint, withFiles: boolean): AppItem => ({
   key: point.launchPointId ?? point.id,
   id: point.id,
   title: point.title || point.id,
   params: point.params,
   color: point.iconColor || point.bgColor,
   iconPath: point.icon,
+  iconFiles: withFiles ? iconFiles(point) : undefined,
   removable: point.removable ?? false,
   isBookmark: point.lptype === 'bookmark',
 });

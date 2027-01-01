@@ -33,10 +33,11 @@ export const ru = {
 
   // Home Chooser
   makeHome: 'Сделать Aura главным экраном',
-  noHC: 'Home Chooser не отвечает: установите и откройте его один раз',
-  noRoot: 'Откройте Home Chooser, чтобы завершить его настройку',
-  noPerm: 'Откройте Home Chooser, затем переустановите Aura',
-  openHC: 'Открыть Home Chooser',
+  noApps: 'Телевизор не отдаёт список приложений: нужен Homebrew Channel с доступом root',
+  openHB: 'Открыть Homebrew Channel',
+  noHC: 'Для кнопки Home установите Home Chooser',
+  noRoot: 'Для кнопки Home откройте Home Chooser один раз',
+  noPerm: 'Для кнопки Home переустановите Aura',
   homeApp: 'Главный экран телевизора',
   isHome: 'Aura назначена на кнопку Home',
   notHome: 'Кнопка Home открывает другой экран',

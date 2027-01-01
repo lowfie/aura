@@ -35,10 +35,11 @@ export const en: Record<keyof typeof ru, string> = {
 
   // Home Chooser
   makeHome: 'Make Aura the home screen',
-  noHC: 'Home Chooser is not responding: install it and open it once',
-  noRoot: 'Open Home Chooser to finish its setup',
-  noPerm: 'Open Home Chooser, then reinstall Aura',
-  openHC: 'Open Home Chooser',
+  noApps: 'The TV does not list its apps: Homebrew Channel with root access is needed',
+  openHB: 'Open Homebrew Channel',
+  noHC: 'For the Home button, install Home Chooser',
+  noRoot: 'For the Home button, open Home Chooser once',
+  noPerm: 'For the Home button, reinstall Aura',
   homeApp: 'TV home screen',
   isHome: 'The Home button opens Aura',
   notHome: 'The Home button opens another screen',

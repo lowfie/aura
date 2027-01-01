@@ -1,4 +1,5 @@
 /** Things Aura asks the TV to do. Each resolves to whether the TV accepted. */
+import { HOMEBREW_CHANNEL_ID } from './homebrew';
 import { refreshTv } from './homeChooser';
 
 const LAUNCH_URI = 'luna://com.webos.applicationManager/launch';
@@ -24,7 +25,9 @@ export async function launchApp(id: string, params?: object): Promise<boolean> {
   }
 }
 
-export const openHomeChooser = (): Promise<boolean> => launchApp(HomeChooser.HOME_CHOOSER_ID);
+/** Opens Home Chooser or, where it is not installed, Homebrew Channel, which offers it. */
+export const openHomeChooser = async (): Promise<boolean> =>
+  (await launchApp(HomeChooser.HOME_CHOOSER_ID)) || launchApp(HOMEBREW_CHANNEL_ID);
 
 /** Opens Home Chooser's question whether Aura should become the home screen. */
 export async function requestHome(): Promise<boolean> {

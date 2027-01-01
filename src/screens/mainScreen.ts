@@ -43,8 +43,9 @@ function mainScreenContent(): HTMLElement {
   );
 }
 
-/** Says what is missing for Aura to work as the home screen; OK opens Home Chooser. */
+/** Offers the Home button, or help when there are no apps. Aura does not insist on Home Chooser: see the settings. */
 function notice(): HTMLElement | null {
-  const text = tv.problem ?? (tv.ready && !tv.isHome ? 'makeHome' : null);
+  const canBeHome = tv.ready && !tv.isHome && !tv.homeProblem;
+  const text = tv.problem ? 'openHB' : canBeHome ? 'makeHome' : null;
   return text && h('div.pill', focusable(NOTICE_KEY, 'content'), icon('home'), h('span', t(text)));
 }

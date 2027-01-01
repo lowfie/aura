@@ -29,8 +29,8 @@ export const systemPane: Pane = {
 };
 
 function homeLine(): HTMLElement {
-  const status = tv.problem ?? (tv.isHome ? 'isHome' : 'notHome');
-  const action = tv.isHome ? icon('check') : h('em', t(tv.problem ? 'openHC' : 'makeHome'));
+  const status = tv.homeProblem ?? (tv.isHome ? 'isHome' : 'notHome');
+  const action = tv.isHome ? icon('check') : h('em', t(tv.homeProblem ? 'openIt' : 'makeHome'));
   return control('div.line', 'home', { activate: () => void askToBecomeHome() }, h('span', t(status)), action);
 }
 

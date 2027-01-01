@@ -2,9 +2,64 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openLauncher, wait } from './browser.js';
 
-test('says when Home Chooser is missing', async () => {
+test('works without Home Chooser: apps, icons, inputs and running apps come through Homebrew Channel', async () => {
   const tv = await openLauncher({ query: '?hcmock=absent' });
-  assert.match(await tv.text('#main .pill'), /^Home Chooser не отвечает/);
+  assert.equal(await tv.count('#main .pill'), 0, 'nothing insists on Home Chooser');
+  assert.ok((await tv.count('#main .tile')) > 0);
+  assert.equal(await tv.count('#main .tile img'), await tv.count('#main .tile'));
+  assert.equal(await tv.count('#main [data-focus="youtube_default"] .tile-running'), 1);
+  await tv.click('youtube_default');
+  await wait(1200);
+  assert.deepEqual(await tv.launched(), ['youtube']);
+  await tv.click('tab:apps');
+  assert.equal(await tv.count('#apps .tile'), 19);
+  assert.match(await tv.text('#stage'), /Apple TV/);
+  assert.deepEqual(tv.errors, []);
+  await tv.close();
+});
+
+test('the settings say that only the Home button needs Home Chooser', async () => {
+  const tv = await openLauncher({ query: '?hcmock=absent' });
+  await tv.click('tab:settings');
+  await tv.click('category:catSystem');
+  assert.match(await tv.text('#settings [data-focus="home"]'), /^Для кнопки Home установите Home Chooser/);
+  await tv.close();
+});
+
+for (const state of ['before-elevation', 'not-permitted']) {
+  test(`shows apps while Home Chooser is not ready: ${state}`, async () => {
+    const tv = await openLauncher({ query: `?hcmock=${state}` });
+    assert.ok((await tv.count('#main .tile')) > 0);
+    assert.equal(await tv.count('#main .pill'), 0);
+    await tv.close();
+  });
+}
+
+test('Home Chooser takes over as soon as it answers', async () => {
+  const tv = await openLauncher({ query: '?hcmock=absent' });
+  await tv.page.evaluate(() => {
+    HomeChooser.mock.scenario = 'selected-home';
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await wait(600);
+  await tv.page.evaluate(() => {
+    HomeChooser.mock.launchPoints = HomeChooser.mock.launchPoints.filter(({ id }) => id !== 'plex');
+    HomeChooser.mock.notify('listLaunchPoints');
+  });
+  await tv.click('tab:apps');
+  await wait(300);
+  assert.equal(await tv.count('#apps .tile'), 18, 'changes arrive by themselves');
+  await tv.close();
+});
+
+test('says what is missing when nobody lists the apps, and tries again', async () => {
+  const tv = await openLauncher({ query: '?hcmock=absent&hbmock=absent' });
+  assert.match(await tv.text('#main .pill'), /Открыть Homebrew Channel/);
+  assert.match(await tv.text('#main .dock'), /нужен Homebrew Channel с доступом root/);
+  await tv.page.evaluate(() => (HomeChooser.mock.scenario = 'selected-home'));
+  await wait(5600);
+  assert.equal(await tv.count('#main .pill'), 0);
+  assert.ok((await tv.count('#main .tile')) > 0);
   await tv.close();
 });
 
