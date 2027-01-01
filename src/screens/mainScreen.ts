@@ -8,6 +8,7 @@ import { weatherWidget } from '../features/weather/widget';
 import { t } from '../i18n';
 import { tv } from '../platform/homeChooser';
 import { favoriteApps } from '../state/layout';
+import { settings } from '../state/settings';
 import { icon } from '../ui/icons';
 import { screenElement } from './screens';
 import { replaceScroller, scrollerElement, scrollTo } from './scroller';
@@ -38,12 +39,12 @@ function mainScreenContent(): HTMLElement {
     h('header', clockWidget(), h('div.widgets', devicesWidget(), weatherWidget())),
     h('div.notices', notice(), h('div.figures-slot')),
     h('section.dock', tileList(favorites)),
-    h('p.drag-hint', favorites.length > 1 && t('dragHint')),
+    h('p.drag-hint', favorites.length > 1 && !settings.hideHints && t('dragHint')),
   );
 }
 
 /** Says what is missing for Aura to work as the home screen; OK opens Home Chooser. */
 function notice(): HTMLElement | null {
   const text = tv.problem ?? (tv.ready && !tv.isHome ? 'makeHome' : null);
-  return text && h('div.pill', focusable(NOTICE_KEY, 'content'), icon('home'), t(text));
+  return text && h('div.pill', focusable(NOTICE_KEY, 'content'), icon('home'), h('span', t(text)));
 }

@@ -3,6 +3,7 @@ import { t } from '../../../i18n';
 import { tv, type AppItem } from '../../../platform/homeChooser';
 import { isHidden, toggleHidden } from '../../../state/layout';
 import { control, lines, switchMark } from '../controls';
+import { settings } from '../../../state/settings';
 import type { Pane } from './pane';
 
 const PREFIX = 'app:';
@@ -14,7 +15,7 @@ export const appKeyOf = (controlKey: string): string | undefined =>
 export const appsPane: Pane = {
   title: 'catApps',
   icon: 'grid',
-  content: () => [h('p.hint', t(tv.problem ?? 'appsHint')), lines(...tv.apps.map(appLine))],
+  content: () => [...hint(), lines(...tv.apps.map(appLine))],
 };
 
 function appLine({ key, title }: AppItem): HTMLElement {
@@ -27,4 +28,10 @@ function appLine({ key, title }: AppItem): HTMLElement {
     h('em', t(hidden ? 'isHidden' : 'shown')),
     switchMark(!hidden),
   );
+}
+
+/** What is wrong with the TV is said in any case. */
+function hint(): HTMLElement[] {
+  const text = tv.problem ?? (settings.hideHints ? null : 'appsHint');
+  return text ? [h('p.hint', t(text))] : [];
 }

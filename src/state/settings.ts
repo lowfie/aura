@@ -1,3 +1,4 @@
+import { isOldTv } from '../core/oldBrowser';
 import { createSignal } from '../core/signal';
 import { load, save, savedRestored } from '../core/storage';
 
@@ -24,6 +25,8 @@ export interface Settings {
   opacity: 'opLow' | 'opMid' | 'opHigh';
   corners: Size;
   motion: 'full' | 'reduced';
+  /** Explanations of how things work. Errors and the help while a tile is moved always stay. */
+  hideHints: boolean;
 
   // Wallpaper
   wallpaper: string;
@@ -66,7 +69,9 @@ const DEFAULTS: Readonly<Settings> = {
   accent: '#0a84ff',
   opacity: 'opMid',
   corners: 'medium',
-  motion: 'full',
+  // Without animations nothing falls and the wallpaper stands still, which an old TV could not keep up with.
+  motion: isOldTv ? 'reduced' : 'full',
+  hideHints: false,
 
   wallpaper: 'haze',
   dim: 'medium',

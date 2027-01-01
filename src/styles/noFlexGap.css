@@ -1,0 +1,75 @@
+/*
+ * webOS 5 and 6 know `gap` only in grids. There margins take its place, see core/oldBrowser.ts.
+ * Every `gap` of a flex box needs its line here; oldTv.test.js compares the two layouts.
+ */
+.flex-gap-probe {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.no-flex-gap .steps > * + * {
+  margin-left: 4px;
+}
+.no-flex-gap .tabs > .tab + .tab {
+  margin-left: 6px;
+}
+.no-flex-gap .tab > * + * {
+  margin-left: 14px;
+}
+.no-flex-gap .pill > * + *,
+.no-flex-gap .device > * + *,
+.no-flex-gap .weather-buttons > * + * {
+  margin-left: 16px;
+}
+.no-flex-gap .weather-facts > div > * + * {
+  margin-left: 18px;
+}
+.no-flex-gap .strip > * + * {
+  margin-left: 20px;
+}
+.no-flex-gap .category > * + *,
+.no-flex-gap .weather-now > * + * {
+  margin-left: 22px;
+}
+.no-flex-gap .line > * + *,
+.no-flex-gap .weather-body > * + * {
+  margin-left: 24px;
+}
+.no-flex-gap .widgets > * + * {
+  margin-left: 28px;
+}
+
+/* Columns */
+.no-flex-gap .weather-row > div > * + * {
+  margin-top: 4px;
+}
+.no-flex-gap .weather-main > * + * {
+  margin-top: 18px;
+}
+.no-flex-gap .style-cards .device > * + * {
+  margin: 6px 0 0;
+}
+.no-flex-gap .style-cards .device > .status-dot {
+  margin: 0;
+}
+
+/* Several rows: the margins at the end of each stick out of the box. */
+.no-flex-gap .chips {
+  margin: 0 -18px -18px 0;
+}
+.no-flex-gap .chips > * {
+  margin: 0 18px 18px 0;
+}
+.no-flex-gap .tiles {
+  margin: 0 calc(-1 * var(--gap)) -26px 0;
+}
+.no-flex-gap .tiles > * {
+  margin: 0 var(--gap) 26px 0;
+}
+
+/* Snow and petals lie on a panel and are not part of its row. */
+.no-flex-gap .holiday-cover {
+  margin: 0 !important;
+}

@@ -235,7 +235,8 @@
 }
 .weather-bar i {
   position: absolute;
-  inset-block: 0;
+  top: 0;
+  bottom: 0;
   min-width: 8px;
   border-radius: 4px;
 }

@@ -1,6 +1,6 @@
 import { h } from '../../../core/dom';
 import { settings } from '../../../state/settings';
-import { choice, control, group, named, setter } from '../controls';
+import { choice, control, flag, group, named, setter } from '../controls';
 import type { Pane } from './pane';
 
 const ACCENTS = ['#0a84ff', '#30b0c7', '#34c759', '#ffcc00', '#ff9500', '#ff453a', '#ff375f', '#bf5af2', '#ffffff'];
@@ -14,6 +14,7 @@ export const appearancePane: Pane = {
     choice('opacity', 'opacity', named('opLow', 'opMid', 'opHigh')),
     choice('corners', 'corners', named('small', 'medium', 'large')),
     choice('motion', 'motion', named('full', 'reduced')),
+    flag('hideHints', 'hideHints'),
   ],
 };
 

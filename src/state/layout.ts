@@ -48,7 +48,9 @@ export function favoriteApps<T extends Keyed>(apps: T[]): T[] {
 export function orderedApps<T extends Keyed>(apps: T[]): T[] {
   const rank = new Map(layout.order.map((key, index) => [key, index]));
   const rankOf = (app: T) => rank.get(app.key) ?? layout.order.length;
-  return apps.filter((app) => !isHidden(app.key)).sort((a, b) => rankOf(a) - rankOf(b));
+  const place = new Map(apps.map((app, index) => [app, index])); // webOS 5 mixes up equal ones
+  const placeOf = (app: T) => place.get(app) ?? 0;
+  return apps.filter((app) => !isHidden(app.key)).sort((a, b) => rankOf(a) - rankOf(b) || placeOf(a) - placeOf(b));
 }
 
 const toggled = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);

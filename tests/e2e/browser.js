@@ -1,10 +1,15 @@
 /** Opens the built launcher in Chrome the way the TV does, from file://, with demo apps and a fixed forecast. */
+import { after } from 'node:test';
 import puppeteer from 'puppeteer-core';
 
 const PAGE = new URL('../../dist/index.html', import.meta.url).href;
 const START_MS = 1500;
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** A failed test leaves its browser open, and the run would wait for it for ever. */
+const browsers = [];
+after(() => Promise.all(browsers.map((browser) => browser.close())));
 
 /**
  * @param {object} [options]
@@ -18,6 +23,7 @@ export async function openLauncher({ query = '', settings = {}, date, viewport }
     executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome',
     defaultViewport: { width: 1920, height: 1080, ...viewport },
   });
+  browsers.push(browser);
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

@@ -24,8 +24,10 @@ const layerRules = LAYERS.map((layer, index) => ({
   },
 }));
 
-/** Missing in Chrome 87, the browser of webOS 22. The build translates new syntax, but not new functions. */
-const TOO_NEW = 'at|findLast|findLastIndex|hasOwn|toSorted|toReversed|roundRect|randomUUID';
+/** Missing in Chrome 68, the browser of webOS 5, and not added by core/oldBrowser.ts. The build translates only syntax. */
+const TOO_NEW =
+  'at|findLast|findLastIndex|hasOwn|toSorted|toReversed|roundRect|randomUUID|' +
+  'flat|fromEntries|matchAll|allSettled|any|getAnimations|toggleAttribute';
 
 export default tseslint.config(
   { ignores: ['dist', 'src/platform/vendor'] },
@@ -43,7 +45,7 @@ export default tseslint.config(
         'error',
         {
           selector: `CallExpression > MemberExpression[property.name=/^(${TOO_NEW})$/]`,
-          message: 'Missing in webOS 22.',
+          message: 'Missing in webOS 5.',
         },
       ],
       // An empty string counts as missing in texts from the TV.

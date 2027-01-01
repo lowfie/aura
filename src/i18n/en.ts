@@ -79,6 +79,7 @@ export const en: Record<keyof typeof ru, string> = {
   opHigh: 'High',
   corners: 'Corner radius',
   motion: 'Animations',
+  hideHints: 'Hide hints',
   full: 'Smooth',
   reduced: 'Minimal',
 

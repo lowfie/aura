@@ -43,7 +43,10 @@ body {
 #live > .veil,
 #curtain,
 #cover {
-  inset: calc(-1 * var(--spare-y, 0px)) calc(-1 * var(--spare-x, 0px));
+  top: calc(-1 * var(--spare-y, 0px));
+  right: calc(-1 * var(--spare-x, 0px));
+  bottom: calc(-1 * var(--spare-y, 0px));
+  left: calc(-1 * var(--spare-x, 0px));
 }
 #live > .shade {
   top: calc(-1 * var(--spare-y, 0px));

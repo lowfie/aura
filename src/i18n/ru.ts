@@ -77,6 +77,7 @@ export const ru = {
   opHigh: 'Сильная',
   corners: 'Скругление',
   motion: 'Анимации',
+  hideHints: 'Убрать подсказки',
   full: 'Плавные',
   reduced: 'Минимум',
 

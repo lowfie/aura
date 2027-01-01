@@ -8,6 +8,8 @@
   --control: rgba(255, 255, 255, 0.12);
   --control-active: rgba(255, 255, 255, 0.16);
   --radius: 26px;
+  --radius-line: 24px;
+  --radius-device: 20px;
   /* Small things settle like on a spring, large ones glide to a stop. */
   --ease: cubic-bezier(0.3, 1.2, 0.4, 1);
   --speed: 300ms;
@@ -72,6 +74,8 @@
 
 .themed[data-corners='small'] {
   --radius: 14px;
+  --radius-line: 14px;
+  --radius-device: 14px;
 }
 .themed[data-corners='large'] {
   --radius: 40px;

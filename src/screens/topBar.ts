@@ -87,7 +87,7 @@ function topBarContent(active: Screen): HTMLElement[] {
     h(
       'div.tabs',
       h('i.tab-thumb'),
-      hasInputs && button(BAR_BUTTONS.inputs, icon('hdmi'), 'HDMI'),
+      hasInputs && button(BAR_BUTTONS.inputs, icon('hdmi'), h('span', 'HDMI')),
       button(BAR_BUTTONS.network, icon(networkIcon())),
       button(BAR_BUTTONS.tvSettings, icon('tv')),
       tab('settings', icon('gear')),

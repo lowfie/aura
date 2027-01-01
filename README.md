@@ -34,7 +34,8 @@
 
 Нужны телевизор LG с root, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) и
 [Home Chooser](https://github.com/webosbrew/home-chooser). Проверено на LG G5 с webOS 25. Рассчитано
-на webOS 22 и новее, но на других моделях не проверялось.
+на webOS 5 и новее (телевизоры с 2020 года), но на других моделях не проверялось. На webOS 5 и 6 анимации,
+падающий снег и живые обои сначала выключены: их можно включить в «Настройки → Оформление → Анимации».
 
 1. В настройках Homebrew Channel добавьте репозиторий:
 

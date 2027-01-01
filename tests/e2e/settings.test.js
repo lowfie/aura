@@ -230,3 +230,35 @@ test('a slow press works like OK where there is no menu', async () => {
   assert.equal((await tv.saved('settings')).theme, 'light');
   await tv.close();
 });
+
+test('hints can be hidden everywhere, and shown again', async () => {
+  const tv = await openLauncher();
+  const hints = async () => {
+    const shown = [await tv.text('#main .drag-hint'), (await tv.count('#apps .hint')) ? 'apps' : ''];
+    for (const pane of ['catApps', 'catHolidays']) {
+      await tv.click(`category:${pane}`);
+      await wait(400);
+      shown.push((await tv.count('#settings .pane-body > .hint')) ? pane : '');
+    }
+    await tv.click('category:catLook');
+    await wait(400);
+    return shown.filter(Boolean).length;
+  };
+  const toggle = async () => {
+    await tv.click('flag:hideHints');
+    await tv.click('tab:main');
+    await wait(900);
+    await tv.click('tab:settings');
+    await wait(600);
+  };
+  await tv.click('tab:settings');
+  await wait(600);
+  assert.equal(await hints(), 4);
+  await toggle();
+  assert.equal((await tv.saved('settings')).hideHints, true);
+  assert.equal(await hints(), 0);
+  await toggle();
+  assert.equal(await hints(), 4);
+  assert.deepEqual(tv.errors, []);
+  await tv.close();
+});
