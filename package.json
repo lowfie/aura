@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Aura: a launcher for rooted LG webOS TVs",
+  "license": "MIT",
   "homepage": "https://github.com/lowfie/aura#readme",
   "repository": {
     "type": "git",

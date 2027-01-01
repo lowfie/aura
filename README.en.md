@@ -66,4 +66,8 @@ The other documents are in Russian: [architecture](ARCHITECTURE.md), [contributi
 - [Wikimedia Commons](WALLPAPERS.md): wallpaper photos (CC0).
 - [Fontsource](https://fontsource.org/): fonts (OFL).
 
+## License
+
+[MIT](LICENSE). The Home Chooser client, the fonts and the photos have their own licenses, named above.
+
 Not affiliated with LG or Apple. Names of apps belong to their owners.

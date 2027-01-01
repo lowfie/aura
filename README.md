@@ -81,4 +81,8 @@ npm run package  # пакет .ipk в release/
 - [Wikimedia Commons](WALLPAPERS.md): фотографии обоев (CC0).
 - [Fontsource](https://fontsource.org/): шрифты (OFL).
 
+## Лицензия
+
+[MIT](LICENSE). У клиента Home Chooser, шрифтов и фотографий свои лицензии, они указаны выше.
+
 Проект не связан с LG и Apple. Названия приложений принадлежат их владельцам.
