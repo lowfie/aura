@@ -1,0 +1,94 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+}
+/* Not hidden: the page would grow with the screens beside the visible one, and be painted again. */
+body {
+  position: relative; /* or the stage would not be inside of it */
+  overflow: clip;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+}
+
+#live,
+#overlays,
+#wallpaper {
+  position: absolute;
+  inset: 0;
+}
+
+/* On wider or higher screens these also fill what the layout leaves free. */
+#wallpaper,
+#live > .veil,
+#curtain,
+#cover {
+  inset: calc(-1 * var(--spare-y, 0px)) calc(-1 * var(--spare-x, 0px));
+}
+#live > .shade {
+  top: calc(-1 * var(--spare-y, 0px));
+  left: calc(-1 * var(--spare-x, 0px));
+  width: calc(100% + 2 * var(--spare-x, 0px));
+  height: calc(100% + 2 * var(--spare-y, 0px));
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.icon svg {
+  width: 100%;
+  height: 100%;
+}
+.icon.big {
+  width: 76px;
+  height: 76px;
+}
+
+.dimmed {
+  color: var(--text-dimmed);
+  font-size: 22px;
+}
+
+.hint {
+  color: var(--text-dimmed);
+  font-size: 26px;
+}
+
+/* A translucent box on the wallpaper. */
+.panel {
+  position: relative;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  background: var(--glass);
+  color: var(--text);
+}
+
+.status-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #34d058;
+}

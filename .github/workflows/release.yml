@@ -1,0 +1,43 @@
+# A tag such as v0.2.0 makes a release, and Homebrew Channel then offers the update.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: The tag has to match package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run package
+      - run: npm run repository
+      - name: Publish the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/*.ipk release/manifest.json --generate-notes --verify-tag
+      - name: Update the list for Homebrew Channel
+        run: |
+          cp release/apps.json "$RUNNER_TEMP/apps.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan homebrew
+          git rm -rf --quiet .
+          cp "$RUNNER_TEMP/apps.json" apps.json
+          git add apps.json
+          git commit --quiet -m "$GITHUB_REF_NAME"
+          git push --force origin homebrew

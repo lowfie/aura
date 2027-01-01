@@ -1,0 +1,116 @@
+/* Design tokens. The data attributes and --accent, --columns, --clock-* come from features/theme.ts. */
+.themed {
+  --text: #fff;
+  --text-dimmed: rgba(255, 255, 255, 0.68);
+  --panel-rgb: 22, 25, 36;
+  --panel-alpha: 0.46;
+  --panel-border: rgba(255, 255, 255, 0.14);
+  --control: rgba(255, 255, 255, 0.12);
+  --control-active: rgba(255, 255, 255, 0.16);
+  --radius: 26px;
+  /* Small things settle like on a spring, large ones glide to a stop. */
+  --ease: cubic-bezier(0.3, 1.2, 0.4, 1);
+  --speed: 420ms;
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --glass: rgba(var(--panel-rgb), var(--panel-alpha));
+
+  /* Covers the wallpaper behind the lists of apps and settings, so that text can lie on it. */
+  --veil: #000;
+  --veil-apps: 0.34;
+  --veil-settings: 0.2;
+  --menu-veil: rgba(0, 0, 0, 0.5);
+  --danger: #ff6961;
+  --danger-focus: #d70015;
+
+  /* The highlight is the same everywhere. */
+  --focus: #fff;
+  --on-focus: #14161c;
+
+  color: var(--text);
+  font:
+    500 26px/1.35 Inter,
+    'LG Smart UI',
+    sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.themed[data-theme='light'] {
+  --text: #14161c;
+  --text-dimmed: rgba(20, 22, 28, 0.66);
+  --panel-rgb: 244, 246, 250;
+  --panel-alpha: 0.74;
+  --panel-border: rgba(255, 255, 255, 0.5);
+  --control: rgba(20, 22, 28, 0.09);
+  --control-active: rgba(20, 22, 28, 0.13);
+
+  --veil: #eef1f6;
+  --veil-apps: 0.72;
+  --veil-settings: 0.4;
+  --menu-veil: rgba(40, 46, 60, 0.35);
+  --danger: #d70015;
+  --danger-focus: #ff8a83;
+
+  /* White would be lost on light panels. */
+  --focus: #1b1e27;
+  --on-focus: #fff;
+}
+
+.themed[data-opacity='opLow'] {
+  --panel-alpha: 0.72;
+}
+.themed[data-opacity='opHigh'] {
+  --panel-alpha: 0.26;
+}
+.themed[data-theme='light'][data-opacity='opLow'] {
+  --panel-alpha: 0.9;
+}
+.themed[data-theme='light'][data-opacity='opHigh'] {
+  --panel-alpha: 0.58;
+}
+
+.themed[data-corners='small'] {
+  --radius: 14px;
+}
+.themed[data-corners='large'] {
+  --radius: 40px;
+}
+
+.themed[data-motion='reduced'] {
+  --speed: 0ms;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .themed {
+    /* A spring: a little too far, and back. */
+    --ease: linear(
+      0,
+      0.043,
+      0.145,
+      0.274,
+      0.409,
+      0.537,
+      0.65,
+      0.746,
+      0.824,
+      0.884,
+      0.93,
+      0.962,
+      0.985,
+      1,
+      1.009,
+      1.013,
+      1.015,
+      1.015,
+      1.014,
+      1.012,
+      1.01,
+      1.008,
+      1.006,
+      1.004,
+      1.003,
+      1
+    );
+  }
+}

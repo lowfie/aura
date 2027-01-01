@@ -1,0 +1,167 @@
+.tiles {
+  --gap: 36px;
+  --tile-width: calc((1740px - var(--gap) * (var(--columns) - 1)) / var(--columns));
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px var(--gap);
+}
+
+.tile {
+  position: relative;
+  width: var(--tile-width);
+}
+.tile.focus {
+  z-index: 2;
+}
+
+/* The pointer hits a tile in half of the gap around it too, so the highlight does not get lost between them. */
+.tile::before {
+  position: absolute;
+  inset: -13px -18px;
+  content: '';
+}
+
+/*
+ * The part that grows. Its shadow and outline fade in as one layer, which costs no repaint.
+ * Both are layers all the time: if they became layers only while moving, the TV would sort the
+ * whole screen into new layers and paint it again at every step.
+ */
+.tile-card {
+  position: relative;
+  border-radius: var(--radius);
+  transition: transform var(--speed) var(--ease);
+  will-change: transform, opacity; /* opacity for entrance.ts */
+}
+.tile-card::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 26px 48px rgba(0, 0, 0, 0.55),
+    0 0 0 4px var(--accent);
+  content: '';
+  opacity: 0;
+  transition: opacity 260ms ease;
+  will-change: opacity;
+}
+.tile.focus .tile-card {
+  transform: scale(1.09);
+}
+.tile.focus .tile-card::before {
+  opacity: 1;
+}
+
+.tile-art {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: calc(var(--tile-width) * 0.6);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(150deg, #4a5163, #272b36);
+  color: #fff;
+}
+.tile-art img {
+  max-width: 100%;
+  height: 82%;
+  object-fit: contain;
+}
+.tile-art.loose img {
+  height: 62%;
+}
+.tile-art.wide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile-art b {
+  font-size: 72px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+/* A glint runs over the highlighted tile. */
+.tile-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%);
+  content: '';
+  transform: translateX(-100%);
+}
+.tile.focus .tile-art::after {
+  transform: translateX(100%);
+  transition: transform 700ms ease 80ms;
+}
+[data-motion='reduced'] .tile-art::after {
+  display: none;
+}
+
+.tile-running {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #34d058;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.28);
+}
+
+.tile-name {
+  height: 32px;
+  margin-top: 16px;
+  overflow: hidden;
+  font-size: 23px;
+  line-height: 32px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.84;
+  will-change: transform, opacity;
+  transition:
+    opacity 260ms ease,
+    transform var(--speed) var(--ease);
+}
+.apps-screen:not([data-theme='light']) .tile-name {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+[data-labels='onFocus'] .tile-name {
+  opacity: 0;
+}
+.tile.focus .tile-name {
+  font-weight: 600;
+  opacity: 1;
+  transform: translateY(8px);
+}
+
+.tile.focus.pressed .tile-card {
+  transform: scale(1.03);
+}
+
+/* Changing the order */
+.editing .tile:not(.moving) {
+  opacity: 0.55;
+}
+.tile.moving .tile-card {
+  animation: wiggle 380ms ease-in-out infinite alternate;
+}
+[data-motion='reduced'] .tile.moving .tile-card {
+  animation: none;
+}
+
+@keyframes wiggle {
+  from {
+    transform: scale(1.12) rotate(-1.2deg);
+  }
+  to {
+    transform: scale(1.12) rotate(1.2deg);
+  }
+}
+
+/* Launching */
+.tile.zoom .tile-card {
+  transform: scale(1.7);
+  transition: transform 280ms cubic-bezier(0.4, 0, 0.6, 1);
+}

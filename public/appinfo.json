@@ -1,0 +1,18 @@
+{
+  "id": "org.aura.launcher",
+  "version": "0.2.0",
+  "vendor": "Aura",
+  "type": "web",
+  "main": "index.html",
+  "title": "Aura",
+  "icon": "icon.png",
+  "mediumLargeIcon": "mediumLargeIcon.png",
+  "largeIcon": "largeIcon.png",
+  "extraLargeIcon": "extraLargeIcon.png",
+  "bgColor": "#000000",
+  "iconColor": "#17123f",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "appCategory": ["home"],
+  "requiredPermissions": ["org.webosbrew.homechooser.applications"]
+}

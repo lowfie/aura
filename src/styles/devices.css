@@ -1,0 +1,79 @@
+.devices {
+  width: 380px;
+  padding: 22px;
+}
+.devices h3 {
+  margin: 0 0 12px 8px;
+  color: var(--text-dimmed);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.device {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 58px;
+  padding: 0 16px;
+  border-radius: min(var(--radius), 20px);
+  font-size: 24px;
+  transition:
+    transform var(--speed) var(--ease),
+    background var(--speed),
+    color var(--speed);
+}
+.device > div {
+  flex: 1;
+  min-width: 0;
+}
+.device > div span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.device small {
+  display: none;
+  font-size: 18px;
+  opacity: 0.7;
+}
+.device.idle {
+  opacity: 0.5;
+}
+
+.devices.style-cards {
+  width: 440px;
+}
+.style-cards .device-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.style-cards .device {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
+  height: 122px;
+  background: var(--control);
+}
+.style-cards .device > div {
+  flex: none;
+  width: 100%;
+}
+.style-cards .device small {
+  display: block;
+}
+.style-cards .status-dot {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+}
+
+.devices .device.focus {
+  background: var(--focus);
+  color: var(--on-focus);
+  opacity: 1;
+  transform: scale(1.05);
+}

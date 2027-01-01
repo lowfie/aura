@@ -1,0 +1,107 @@
+#overlays {
+  pointer-events: none;
+}
+
+/* Menu */
+#menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--menu-veil);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+/* A page brings a background of its own, and its parts fade by themselves. */
+#menu.page {
+  background: none;
+  opacity: 1;
+}
+#menu.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card {
+  width: 620px;
+  padding: 36px;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--radius) + 14px);
+  background: rgba(var(--panel-rgb), 0.97);
+  transform: scale(0.9);
+  transition: transform var(--speed) var(--ease);
+}
+#menu.on .card {
+  transform: none;
+}
+.card h3 {
+  margin-bottom: 26px;
+  font-size: 32px;
+  font-weight: 600;
+  text-align: center;
+}
+.card p {
+  margin: -14px 0 22px;
+  color: var(--text-dimmed);
+  text-align: center;
+}
+.card .line:last-child {
+  margin-bottom: 0;
+}
+
+/* Toast */
+#toast {
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  padding: 20px 40px;
+  border-radius: 40px;
+  background: rgba(var(--panel-rgb), 0.96);
+  color: var(--text);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 40px);
+  transition:
+    opacity 260ms ease,
+    transform 420ms var(--glide);
+}
+#toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Darkens the screen while an app starts */
+#curtain {
+  position: absolute;
+  background: #000;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.launching #curtain {
+  opacity: 0.8;
+}
+
+/* Hides the launcher while it is being painted, see app/cover.ts. It closes at once and opens softly. */
+#cover {
+  position: absolute;
+  background: #000;
+  opacity: 0.996; /* so that what is behind it gets painted */
+  pointer-events: none;
+  will-change: opacity;
+}
+/* Nothing is painted until the cover asks for it. Not by opacity: with a layer of its own it would be painted all the same. */
+body.unpainted #live {
+  content-visibility: hidden;
+}
+#cover.off {
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+/* A press is answered at once; the release springs back. */
+.pressed,
+.pressed .tile-card {
+  transition-duration: 130ms !important;
+}

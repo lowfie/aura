@@ -1,0 +1,212 @@
+/* One layer behind the interface, one in front. Both let the pointer through, except on the lights. */
+#holiday,
+#holiday-front {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.holiday-particles,
+.garland-glow {
+  transition: opacity 1200ms ease-out;
+  will-change: opacity;
+}
+/* See setHolidayPaused. Not 0: the browser would paint nothing then, and the first flake would wait for it. */
+.resting .holiday-particles,
+.resting .garland-glow {
+  opacity: 0.004;
+  transition: none;
+}
+.undrawn .holiday-particles,
+.undrawn .garland-glow {
+  visibility: hidden;
+}
+
+.holiday-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Snow or petals on the upper edge of a tile or panel; its place matches COVER_ABOVE in cover.ts. */
+.holiday-cover {
+  will-change: transform; /* always a layer: see tiles.css */
+  position: absolute;
+  top: -44px;
+  left: 0;
+  pointer-events: none;
+}
+/* Borders are outside of the box that absolute children are placed in. */
+.panel > .holiday-cover,
+.dock > .holiday-cover,
+.tabs > .holiday-cover,
+.sheet > .holiday-cover {
+  top: -45px;
+  left: -1px;
+}
+
+/* Garland: a layer of its own, or the lights would be painted again with whatever moves near them. */
+.garland {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 130px;
+  will-change: transform;
+}
+.garland-wire {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.garland-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 130px;
+}
+.garland-wire svg {
+  display: block;
+  width: 100%;
+}
+/* A glass bulb: a green cap and a white glint. The halo comes from garland.ts. */
+.garland-bulb {
+  position: absolute;
+  width: 17px;
+  height: 25px;
+  margin: 3px 0 0 -8px;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background:
+    radial-gradient(circle at 34% 34%, rgba(255, 255, 255, 0.95) 0 12%, transparent 30%),
+    radial-gradient(circle at 50% 40%, transparent 40%, rgba(0, 0, 0, 0.22) 100%), var(--bulb);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.garland-bulb::before {
+  position: absolute;
+  top: -5px;
+  left: 4px;
+  width: 9px;
+  height: 7px;
+  border-radius: 2px;
+  background: #1c5a3a;
+  content: '';
+}
+/* A larger target for the pointer than the bulb itself. */
+.garland-bulb::after {
+  position: absolute;
+  inset: -14px;
+  content: '';
+}
+/* The halo of a still garland. A gradient, because a blurred shadow is slow to paint. */
+.garland.still .garland-bulb::after {
+  z-index: -1;
+  inset: -42px;
+  background: radial-gradient(closest-side, var(--halo), transparent);
+  pointer-events: none;
+}
+/* The figures stand on the row of favorites, a little sunk into the snow. */
+.holiday-figures {
+  position: absolute;
+  right: 40px;
+  bottom: -30px;
+  display: flex;
+  align-items: flex-end;
+}
+.holiday-figure {
+  position: relative;
+  cursor: pointer;
+  transition: filter 200ms ease;
+}
+.holiday-figure:hover {
+  filter: brightness(1.08);
+}
+.holiday-figure.flying {
+  position: absolute;
+  z-index: 1;
+}
+
+/* Every part is a drawing on the same field, laid over the others. */
+.figure-part {
+  position: absolute;
+  inset: 0;
+}
+.figure-part svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.figure-part[data-part='flame'] {
+  opacity: 0;
+}
+
+/* A layer of its own: a drawing that only moves is then not painted again on every frame. */
+[class*='idle-'] {
+  will-change: transform, opacity;
+}
+.idle-breathe {
+  animation: breathe 3.4s ease-in-out infinite alternate;
+}
+.idle-sway {
+  animation: sway 4.2s ease-in-out infinite alternate;
+}
+.idle-sway:nth-child(2) {
+  animation-duration: 3.6s;
+  animation-delay: -1.7s;
+}
+.idle-blink {
+  animation: blink-eyes 4.6s linear infinite;
+}
+.idle-flicker {
+  animation: flicker 1.9s ease-in-out infinite alternate;
+}
+[data-motion='reduced'] .figure-part {
+  animation: none;
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.02, 0.975);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1.8deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+@keyframes blink-eyes {
+  0%,
+  93%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes flicker {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* On the upper left corner of the tabs, see hats.ts. */
+.holiday-hat {
+  position: absolute;
+  top: 4px;
+  left: 56px;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-24deg);
+}
+.holiday-hat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

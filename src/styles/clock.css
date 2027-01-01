@@ -1,0 +1,114 @@
+.clock {
+  color: var(--clock-color);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3);
+  opacity: var(--clock-opacity);
+}
+
+.clock-date {
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.clock-digits {
+  display: flex;
+  align-items: baseline;
+  margin-left: -8px;
+  font-family: var(--clock-font), Inter, sans-serif;
+  font-size: calc(176px * var(--clock-scale));
+  font-kerning: none;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: var(--clock-weight);
+  letter-spacing: var(--clock-gap);
+  line-height: 1.1;
+}
+.clock-digits i {
+  margin: 0 0.02em;
+  font-style: normal;
+  transform: translateY(-0.05em);
+}
+.day-period {
+  margin-left: 0.3em;
+  font-size: 0.26em;
+  letter-spacing: 0;
+}
+.day-period:empty {
+  display: none;
+}
+
+.clock-dial {
+  display: none;
+  width: calc(300px * var(--dial-scale));
+  height: calc(300px * var(--dial-scale));
+  margin-top: 18px;
+}
+.clock-dial .second {
+  stroke: var(--accent);
+}
+
+/* Styles; "bold" is the one above. */
+[data-clock='center'] .clock {
+  position: absolute;
+  top: 180px;
+  right: 0;
+  left: 0;
+  text-align: center;
+}
+[data-clock='center'] .clock-digits {
+  justify-content: center;
+  margin: 0;
+  font-size: calc(200px * var(--clock-scale));
+}
+
+/* The middle belongs to the clock, or is free: the widgets move to the sides. */
+[data-clock='center'] .widgets,
+[data-clock='compact'] .widgets {
+  flex: 1;
+}
+[data-clock='center'] .weather,
+[data-clock='compact'] .weather {
+  margin-left: auto;
+}
+
+[data-clock='stacked'] .clock-digits {
+  display: grid;
+  justify-content: start;
+  margin-top: 14px;
+  font-size: calc(172px * var(--clock-scale));
+  line-height: 0.9;
+}
+[data-clock='stacked'] .clock-digits i,
+[data-clock='stacked'] .day-period {
+  display: none;
+}
+[data-clock='stacked'] .minutes {
+  color: var(--accent);
+}
+
+[data-clock='card'] .clock {
+  padding: 26px 44px 18px;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--radius) + 10px);
+  background: var(--glass);
+  text-shadow: none;
+}
+[data-clock='card'] .clock-digits {
+  font-size: calc(140px * var(--clock-scale));
+}
+
+[data-clock='outline'] .clock-digits {
+  color: transparent;
+  paint-order: stroke;
+  text-shadow: none;
+  -webkit-text-stroke: 4px var(--clock-color);
+}
+
+[data-clock='analog'] .clock-digits {
+  display: none;
+}
+[data-clock='analog'] .clock-dial {
+  display: block;
+}
+
+[data-clock='compact'] .clock {
+  display: none;
+}

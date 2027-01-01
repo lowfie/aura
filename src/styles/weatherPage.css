@@ -1,0 +1,339 @@
+/* The window behind the weather widget: the same glass as the panels, in the colours of the theme. */
+.weather-page {
+  --sun: #ffd84d;
+  --moon: #e6e9ff;
+  --rain: #8fd3ff;
+
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+}
+[data-theme='light'] .weather-page {
+  --sun: #c27c00;
+  --moon: #5a62a8;
+  --rain: #0a6ab0;
+}
+.weather-glass,
+.weather-body {
+  position: absolute;
+  inset: 140px 170px 36px;
+}
+.weather-glass {
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--radius) + 20px);
+  background: var(--glass);
+  opacity: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+#menu.on .weather-glass {
+  opacity: 1;
+}
+
+/* Text on glass needs a calm background: the main screen makes room, the wallpaper and the snow stay. */
+.main-screen {
+  transition:
+    transform 560ms var(--glide, ease),
+    opacity 280ms ease;
+}
+.behind .main-screen {
+  opacity: 0;
+}
+.behind .veil {
+  opacity: var(--veil-settings);
+}
+
+.weather-body {
+  display: flex;
+  gap: 24px;
+  padding: 30px 36px;
+}
+
+/* See bringIn in page.ts. Each part is a layer only from its turn on. */
+.weather-buttons,
+.weather-head,
+.weather-card {
+  position: relative;
+  visibility: hidden;
+}
+.weather-page .in {
+  visibility: visible;
+  animation: part-in 520ms var(--glide) backwards;
+  transition: opacity 180ms ease;
+  will-change: transform, opacity;
+}
+#menu:not(.on) .weather-page .in {
+  opacity: 0;
+}
+[data-motion='reduced'] .weather-page * {
+  animation: none;
+  transition: none;
+}
+@keyframes part-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.97);
+  }
+}
+
+.weather-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 520px;
+}
+.weather-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.weather-head {
+  flex: 1;
+  text-align: center;
+}
+.weather-city {
+  font-size: 38px;
+  font-weight: 500;
+}
+.weather-degrees {
+  margin-left: 0.28em; /* the sign of the degree hangs beyond the middle */
+  font-size: 108px;
+  font-weight: 250;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+.weather-condition {
+  font-size: 26px;
+  opacity: 0.85;
+}
+.weather-range {
+  font-size: 25px;
+}
+
+.weather-buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  height: 54px;
+}
+.weather-buttons span {
+  margin-right: auto;
+  font-size: 22px;
+  opacity: 0.6;
+}
+.weather-button {
+  height: 54px;
+  padding: 0 28px;
+  border-radius: 27px;
+  background: var(--control);
+  font-size: 24px;
+  line-height: 54px;
+  transition: transform var(--speed) var(--ease);
+  will-change: transform;
+}
+.weather-button.focus {
+  background: var(--focus);
+  color: var(--on-focus);
+  transform: scale(1.06);
+}
+.weather-button.focus.pressed {
+  transform: scale(0.98);
+}
+
+.weather-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  background: var(--control);
+}
+.weather-card h4 {
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 500;
+  opacity: 0.66;
+}
+.weather-card p {
+  margin-top: auto;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.weather-value {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.weather-sub {
+  font-size: 24px;
+  opacity: 0.85;
+}
+
+/* By the hour */
+.weather-hours {
+  display: flex;
+  justify-content: space-between;
+}
+.weather-hours > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 60px;
+  font-size: 21px;
+}
+.weather-hours .icon {
+  width: 40px;
+  height: 40px;
+  margin-top: 4px;
+}
+.weather-hours b {
+  font-size: 25px;
+  font-weight: 500;
+}
+.weather-page small {
+  height: 24px;
+  color: var(--rain);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* Ten days */
+.weather-day {
+  display: grid;
+  grid-template-columns: 108px 40px 56px 54px 1fr 54px;
+  align-items: center;
+  height: 50px;
+  border-top: 1px solid var(--control);
+  font-size: 23px;
+}
+.weather-day .icon {
+  width: 34px;
+  height: 34px;
+}
+.weather-day > span:first-child::first-letter {
+  text-transform: uppercase;
+}
+.weather-day > span:last-child {
+  text-align: right;
+}
+.weather-day small {
+  text-align: center;
+}
+.dimmed-value {
+  opacity: 0.6;
+}
+.weather-bar {
+  position: relative;
+  height: 8px;
+  margin: 0 8px 0 12px;
+  border-radius: 4px;
+  background: var(--control);
+}
+.weather-bar i {
+  position: absolute;
+  inset-block: 0;
+  min-width: 8px;
+  border-radius: 4px;
+}
+
+.of-sun,
+.of-partly {
+  color: var(--sun);
+}
+.of-moon {
+  color: var(--moon);
+}
+.of-rain,
+.of-storm {
+  color: var(--rain);
+}
+
+/* Details */
+.weather-cards {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 18px;
+  min-height: 0;
+}
+.uv-scale {
+  position: relative;
+  height: 8px;
+  margin-top: 22px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #34c759, #ffd60a 35%, #ff9500 55%, #ff3b30 78%, #bf5af2);
+}
+.uv-scale i {
+  position: absolute;
+  top: -4px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(20, 30, 60, 0.5);
+}
+.sun-arc {
+  margin-top: 14px;
+}
+.sun-arc svg,
+.compass svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.compass {
+  position: relative;
+  align-self: center;
+  width: 158px;
+  height: 158px;
+  margin-top: -2px;
+}
+.gauge-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.gauge-value b {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+.gauge-value small {
+  height: auto;
+  color: inherit;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.compass [class^='side-'] {
+  position: absolute;
+  inset: 21px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  opacity: 0.75;
+}
+.compass .side-1 {
+  top: 50%;
+  bottom: auto;
+  text-align: right;
+  translate: 0 -50%;
+}
+.compass .side-2 {
+  top: auto;
+}
+.compass .side-3 {
+  top: 50%;
+  bottom: auto;
+  text-align: left;
+  translate: 0 -50%;
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1920" />
+    <title>Aura</title>
+    <link rel="icon" href="./icon.png" />
+  </head>
+  <body>
+    <div id="stage">
+      <div id="live" data-screen="main">
+        <div id="wallpaper"></div>
+        <canvas class="shade"></canvas>
+        <div class="veil themed"></div>
+        <div id="holiday"></div>
+        <main id="main" class="screen main-screen themed"></main>
+        <div id="apps" class="screen apps-screen themed after"></div>
+        <div id="settings" class="screen themed after"></div>
+        <div id="bar" class="bar themed"></div>
+        <div id="holiday-front"></div>
+      </div>
+      <div id="preview" class="screen after"></div>
+      <div id="overlays" class="themed">
+        <div id="menu"></div>
+        <div id="toast"></div>
+        <div id="curtain"></div>
+      </div>
+      <div id="cover"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

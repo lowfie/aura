@@ -1,0 +1,91 @@
+.weather {
+  padding: 24px 32px;
+  transition: transform var(--speed) var(--ease);
+  will-change: transform;
+}
+.weather.focus {
+  outline: 4px solid var(--accent);
+  outline-offset: 6px;
+  transform: scale(1.03);
+}
+.weather.focus.pressed {
+  transform: scale(1);
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.temperature {
+  font-size: 72px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.place {
+  font-weight: 600;
+}
+
+/* Days or hours side by side. */
+.weather-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--panel-border);
+}
+.weather-row > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 76px;
+  font-size: 24px;
+}
+.weather-row .dimmed {
+  font-size: 20px;
+}
+
+.weather-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 36px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--panel-border);
+}
+.weather-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  font-size: 24px;
+}
+
+.weather.style-line {
+  padding: 14px 28px;
+}
+.weather.style-line .icon {
+  width: 52px;
+  height: 52px;
+}
+.weather.style-line .temperature {
+  font-size: 46px;
+}
+
+.weather.style-minimal {
+  --text-dimmed: rgba(255, 255, 255, 0.75);
+
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
+}
+.weather.style-minimal .icon {
+  width: 100px;
+  height: 100px;
+}
+.weather.style-minimal .temperature {
+  font-size: 100px;
+}

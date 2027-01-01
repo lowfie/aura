@@ -1,0 +1,21 @@
+/*
+ * Two rules keep the launcher smooth on a TV:
+ * animate only transform and opacity, and never use backdrop-filter. What moves often is a layer
+ * all the time (will-change), what is large and still is a stretched small picture.
+ * The order matters: later files override earlier ones.
+ */
+@import './fonts.css';
+@import './theme.css';
+@import './base.css';
+@import './wallpaper.css';
+@import './screens.css';
+@import './holidays.css';
+@import './topBar.css';
+@import './clock.css';
+@import './weather.css';
+@import './weatherPage.css';
+@import './devices.css';
+@import './tiles.css';
+@import './settings.css';
+@import './preview.css';
+@import './overlays.css';

@@ -1,0 +1,97 @@
+.bar {
+  position: absolute;
+  top: 44px;
+  right: 90px;
+  left: 90px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 76px;
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: 38px;
+  background: rgba(var(--panel-rgb), calc(var(--panel-alpha) + 0.1));
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 62px;
+  padding: 0 30px;
+  border-radius: 31px;
+  color: var(--text-dimmed);
+  transition: color 320ms ease;
+}
+/* A little larger for the pointer: a small button is hard to hit from the sofa. */
+.tab::after {
+  position: absolute;
+  inset: -10px -3px;
+  content: '';
+}
+.tab .icon:only-child {
+  margin: 0 -10px;
+}
+.tab.active {
+  color: var(--text);
+}
+.tab.focus {
+  color: var(--on-focus);
+}
+
+/*
+ * One light patch per group slides between the buttons. Its width changes too: that is not
+ * a transform, but the patch is small and nothing else depends on its size.
+ */
+.tab-thumb {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: 62px;
+  border-radius: 31px;
+  background: var(--control-active);
+  opacity: 0;
+  transition:
+    transform 480ms var(--glide),
+    width 480ms var(--glide),
+    background 320ms ease,
+    opacity 260ms ease;
+}
+.tab-thumb.on {
+  opacity: 1;
+}
+.tab-thumb.bright {
+  background: var(--focus);
+}
+[data-motion='reduced'] .tab-thumb,
+[data-motion='reduced'] .tab {
+  transition: none;
+}
+/* The small time shows wherever the big clock is not visible. */
+.bar-clock {
+  position: absolute;
+  left: 50%;
+  color: #fff;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 300ms ease;
+}
+#live:not([data-screen='main']) .bar[data-theme='light'] .bar-clock {
+  color: var(--text);
+  text-shadow: none;
+}
+#live:not([data-screen='main']) .bar-clock,
+.bar[data-clock='compact'] .bar-clock {
+  opacity: 1;
+}

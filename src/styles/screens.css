@@ -1,0 +1,147 @@
+/*
+ * Screens stand side by side; .before and .after are the ones out of view. They stay painted there, or
+ * every slide would begin with painting. That is why a strip of 20 px remains in view, where they are
+ * empty: what is all outside would be thrown away. Nothing fades, since that takes a buffer of full size.
+ */
+.screen {
+  position: absolute;
+  inset: 0;
+  transition: transform 560ms var(--glide, ease);
+  will-change: transform, opacity; /* opacity for .painting: a change of this list means painting again */
+}
+.screen.before {
+  transform: translate3d(-1900px, 0, 0);
+}
+.screen.after {
+  transform: translate3d(1900px, 0, 0);
+}
+/* See restScreens. */
+.screen.resting {
+  visibility: hidden;
+}
+/* In place but transparent, see paintAhead. */
+.screen.painting {
+  opacity: 0.004; /* with 0 it would not be painted */
+  pointer-events: none;
+  transform: none;
+  transition: none;
+}
+.screen.jump,
+[data-motion='reduced'] .screen {
+  transition: none;
+}
+
+/*
+ * Scrolled content disappears before it reaches the top bar. The box itself ends there, because
+ * clip-path would take a mask of the size of the screen: 33 MB on 4K for each of the two.
+ */
+.main-screen,
+.apps-screen {
+  --cut: 136px;
+
+  top: var(--cut);
+  overflow: clip;
+}
+.main-screen .scroller,
+.apps-screen .scroller {
+  top: calc(-1 * var(--cut));
+}
+
+.scroller {
+  position: relative;
+  padding: 0 90px;
+  transition: transform 520ms var(--glide);
+  will-change: transform;
+}
+[data-motion='reduced'] .scroller {
+  transition: none;
+}
+
+/* Main screen */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: 560px;
+  padding-top: 180px;
+}
+
+.widgets {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  margin-left: auto;
+}
+
+.notices {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 116px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  height: 72px;
+  padding: 0 32px;
+  border: 1px solid var(--panel-border);
+  border-radius: 36px;
+  background: var(--glass);
+  color: var(--text);
+  transition:
+    transform var(--speed) var(--ease),
+    background var(--speed),
+    color var(--speed);
+}
+.pill.focus {
+  background: var(--focus);
+  color: var(--on-focus);
+  transform: scale(1.08);
+}
+
+/* The padding and the border together equal the negative margin, so tiles line up with the header. */
+.dock {
+  position: relative;
+  min-height: 150px;
+  margin: 24px -34px 0;
+  padding: 33px;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--radius) + 20px);
+  background: rgba(var(--panel-rgb), var(--panel-alpha));
+}
+.dock .hint {
+  line-height: 80px;
+  text-align: center;
+}
+
+.drag-hint {
+  height: 58px;
+  padding-top: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 24px;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Apps screen */
+.apps-screen .scroller {
+  padding: 176px 90px 90px;
+}
+.apps-screen .heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 40px;
+}
+.apps-screen h1 {
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* The hint about moving takes its place. */
+.editing .drag-hint {
+  opacity: 0;
+}
