@@ -6,11 +6,19 @@ on:
     tags: ['v*']
 
 jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: CHANGELOG.md has to describe this version
+        run: node assets/release-notes.js "$GITHUB_REF_NAME"
+
   check:
     uses: ./.github/workflows/check.yml
 
   release:
-    needs: check
+    needs: [notes, check]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -29,7 +37,9 @@ jobs:
       - name: Publish the package
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/*.ipk release/manifest.json --generate-notes --verify-tag
+        run: |
+          node assets/release-notes.js "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" release/*.ipk release/manifest.json --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
       - name: Update the list for Homebrew Channel
         run: |
           cp release/apps.json release/description.html "$RUNNER_TEMP/"
@@ -41,3 +51,14 @@ jobs:
           git add apps.json description.html
           git commit --quiet -m "$GITHUB_REF_NAME"
           git push --force origin homebrew
+      - name: Describe earlier releases that say nothing but the link GitHub puts there
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git checkout --quiet --force "$GITHUB_REF_NAME"
+          for tag in $(gh release list --limit 50 --json tagName --jq '.[].tagName'); do
+            body=$(gh release view "$tag" --json body --jq .body)
+            case "$body" in '' | '**Full Changelog**'*) ;; *) continue ;; esac
+            node assets/release-notes.js "$tag" > "$RUNNER_TEMP/notes.md" || continue
+            gh release edit "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+          done
