@@ -10,7 +10,7 @@
   "largeIcon": "largeIcon.png",
   "extraLargeIcon": "extraLargeIcon.png",
   "bgColor": "#000000",
-  "iconColor": "#17123f",
+  "iconColor": "#0d0a26",
   "resolution": "1920x1080",
   "disableBackHistoryAPI": true,
   "appCategory": ["home"],

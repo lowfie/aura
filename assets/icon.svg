@@ -1,14 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="aura" cx="256" cy="262" r="256" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff8fb8"/>
-      <stop offset=".3" stop-color="#a45cff"/>
-      <stop offset=".62" stop-color="#4338d6"/>
-      <stop offset="1" stop-color="#17123f"/>
+    <!-- The colour at the edges is also iconColor in public/appinfo.json. -->
+    <radialGradient id="night" r=".72">
+      <stop offset="0" stop-color="#1b1546"/>
+      <stop offset=".7" stop-color="#0d0a26"/>
     </radialGradient>
+    <linearGradient id="left" x1="250" y1="120" x2="130" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff9a7a"/>
+      <stop offset=".45" stop-color="#ff5f9e"/>
+      <stop offset="1" stop-color="#a24dff"/>
+    </linearGradient>
+    <linearGradient id="right" x1="262" y1="120" x2="382" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b06bff"/>
+      <stop offset=".5" stop-color="#4f74ff"/>
+      <stop offset="1" stop-color="#25dccb"/>
+    </linearGradient>
+    <filter id="aura" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="36"/></filter>
+    <filter id="shine" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="11"/></filter>
+    <clipPath id="on-right"><path d="M221 167A39 39 0 0 1 291 133L399 349A39 39 0 0 1 329 383Z"/></clipPath>
   </defs>
-  <rect width="512" height="512" fill="#17123f"/>
-  <rect width="512" height="512" fill="url(#aura)"/>
-  <path d="M148 356 256 150 364 356" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="336" r="27" fill="#fff"/>
+  <rect width="512" height="512" fill="url(#night)"/>
+  <!-- A ribbon folded into the letter A: its left half lies on the right one and casts a shadow there. -->
+  <g fill="none" stroke-width="78" stroke-linecap="round">
+    <g filter="url(#aura)" opacity=".85">
+      <path d="M256 150 148 366" stroke="url(#left)"/>
+      <path d="M256 150 364 366" stroke="url(#right)"/>
+    </g>
+    <path d="M256 150 364 366" stroke="url(#right)"/>
+    <g clip-path="url(#on-right)"><path d="M262 158 154 374" stroke="#120a3c" opacity=".55" filter="url(#soft)"/></g>
+    <path d="M256 150 148 366" stroke="url(#left)"/>
+  </g>
+  <circle cx="256" cy="352" r="34" fill="#fff" filter="url(#shine)" opacity=".9"/>
+  <circle cx="256" cy="352" r="25" fill="#fff"/>
 </svg>

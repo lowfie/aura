@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
+import { version } from './package.json'; // imported, so that the dev server restarts with a new version
 
 // The TV opens index.html from file://, where module scripts are blocked: ship one classic script.
 function classicScript(): Plugin {
@@ -12,8 +12,6 @@ function classicScript(): Plugin {
         .replace(/<link rel="stylesheet" crossorigin/g, '<link rel="stylesheet"'),
   };
 }
-
-const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
 export default defineConfig({
   base: './',
