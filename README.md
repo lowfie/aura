@@ -33,7 +33,8 @@
 ## Установка
 
 Нужны телевизор LG с root, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) и
-[Home Chooser](https://github.com/webosbrew/home-chooser). Проверено на LG G5 с webOS 25; на других моделях не проверялось.
+[Home Chooser](https://github.com/webosbrew/home-chooser). Проверено на LG G5 с webOS 25. Рассчитано
+на webOS 22 и новее, но на других моделях не проверялось.
 
 1. В настройках Homebrew Channel добавьте репозиторий:
 

@@ -33,7 +33,8 @@ A launcher in the style of Apple TV for rooted LG webOS TVs
 ## Installation
 
 You need a rooted LG TV, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) and
-[Home Chooser](https://github.com/webosbrew/home-chooser). Tested on an LG G5 with webOS 25, not on other models.
+[Home Chooser](https://github.com/webosbrew/home-chooser). Tested on an LG G5 with webOS 25. Made for
+webOS 22 and later, but not tested on other models.
 
 1. Add this repository in the settings of Homebrew Channel:
 

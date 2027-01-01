@@ -40,6 +40,7 @@
   --cut: 136px;
 
   top: var(--cut);
+  overflow: hidden; /* webOS 22 */
   overflow: clip;
 }
 .main-screen .scroller,

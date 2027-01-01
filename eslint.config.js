@@ -24,6 +24,9 @@ const layerRules = LAYERS.map((layer, index) => ({
   },
 }));
 
+/** Missing in Chrome 87, the browser of webOS 22. The build translates new syntax, but not new functions. */
+const TOO_NEW = 'at|findLast|findLastIndex|hasOwn|toSorted|toReversed|roundRect|randomUUID';
+
 export default tseslint.config(
   { ignores: ['dist', 'src/platform/vendor'] },
   js.configs.recommended,
@@ -35,6 +38,14 @@ export default tseslint.config(
       eqeqeq: 'error',
       '@typescript-eslint/no-empty-function': ['error', { allow: ['arrowFunctions'] }],
       '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+      'no-restricted-globals': ['error', { name: 'structuredClone', message: 'Missing before webOS 24.' }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: `CallExpression > MemberExpression[property.name=/^(${TOO_NEW})$/]`,
+          message: 'Missing in webOS 22.',
+        },
+      ],
       // An empty string counts as missing in texts from the TV.
       '@typescript-eslint/prefer-nullish-coalescing': 'off',
     },

@@ -20,7 +20,7 @@ export default defineConfig({
   plugins: [classicScript()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   build: {
-    target: 'chrome94',
+    target: 'chrome87', // webOS 22
     modulePreload: false,
     // Fonts and styles stay separate files: only the chosen clock font is read, and the script is short.
     assetsInlineLimit: 0,

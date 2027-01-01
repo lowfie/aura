@@ -14,6 +14,7 @@ body {
 /* Not hidden: the page would grow with the screens beside the visible one, and be painted again. */
 body {
   position: relative; /* or the stage would not be inside of it */
+  overflow: hidden; /* webOS 22 */
   overflow: clip;
 }
 

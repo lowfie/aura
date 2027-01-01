@@ -212,7 +212,7 @@ export function keepFocus(redraw: () => void): void {
   const same = findFocusable(wasInBar ? topBar : screenElement(), key);
   if (same) return focus(same);
   // A tile that was hidden or removed: the highlight goes to the one that took its place.
-  const heir = place < 0 ? null : (tilesNow()[place] ?? tilesNow().at(-1));
+  const heir = place < 0 ? null : (tilesNow()[place] ?? tilesNow()[tilesNow().length - 1]);
   if (heir) focus(heir);
   else land(wasInBar ? tabKey(currentScreen()) : null);
 }

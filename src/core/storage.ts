@@ -39,7 +39,7 @@ export function save(key: string, value: object): void {
   if (!DURABLE.includes(key)) return;
   const revision = revisionOf(key) + 1;
   setRevision(key, revision);
-  const copy = structuredClone(value);
+  const copy = JSON.parse(JSON.stringify(value)) as object; // structuredClone is missing before webOS 24
   void checked.then((database) => database && put(database, key, { revision, value: copy }));
 }
 

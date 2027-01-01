@@ -15,7 +15,7 @@ export function morph(current: Element, next: Element): Element {
   const olds = Array.from(current.childNodes);
   const news = Array.from(next.childNodes);
   news.forEach((child, i) => {
-    const old = olds.at(i);
+    const old = olds[i] as (typeof olds)[number] | undefined;
     if (!old) current.append(child);
     else if (old instanceof Element && child instanceof Element) morph(old, child);
     else if (old instanceof Text && child instanceof Text) old.data = child.data;

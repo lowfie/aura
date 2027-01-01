@@ -102,7 +102,7 @@ export function following(direction: Direction, selector: string): HTMLElement |
 /** The element at the other end of the same list. */
 export function oppositeEnd(direction: Direction, selector: string): HTMLElement | null {
   const all = focusables().filter((element) => element.matches(selector));
-  return all.at(direction === 'left' || direction === 'up' ? -1 : 0) ?? null;
+  return all[direction === 'left' || direction === 'up' ? all.length - 1 : 0] ?? null;
 }
 
 /** The best element to move to in a direction, or null at the edge. */

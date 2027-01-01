@@ -326,7 +326,7 @@
   top: 50%;
   bottom: auto;
   text-align: right;
-  translate: 0 -50%;
+  transform: translateY(-50%);
 }
 .compass .side-2 {
   top: auto;
@@ -335,5 +335,5 @@
   top: 50%;
   bottom: auto;
   text-align: left;
-  translate: 0 -50%;
+  transform: translateY(-50%);
 }
