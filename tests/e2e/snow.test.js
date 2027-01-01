@@ -30,8 +30,10 @@ test('snow slides off the highlighted tile little by little and grows back', asy
 
 for (const way of ['webgl', '2d']) {
   test(`the flakes are drawn and fall: ${way}`, async () => {
-    const settings = { holiday: 'newYear', wallpaper: 'black', ambient: false };
-    const tv = await openLauncher({ settings, hasWebgl: way === 'webgl' });
+    // A small screen and much snow: without a graphics chip a large one is slow, and then the scene gets lighter.
+    const settings = { holiday: 'newYear', holidayAmount: 'large', wallpaper: 'black', ambient: false };
+    const viewport = { width: 960, height: 540 };
+    const tv = await openLauncher({ settings, viewport, hasWebgl: way === 'webgl' });
     const isDrawnWith = (kind) => !!document.querySelector('.holiday-particles').getContext(kind);
     assert.equal(await tv.page.evaluate(isDrawnWith, way), true);
     // They come softly, and on a busy computer late.
@@ -40,7 +42,7 @@ for (const way of ['webgl', '2d']) {
     // Nothing but the black wallpaper is here, so what is bright is a flake.
     const bright = async () => {
       const picture = await tv.page.screenshot({
-        clip: { x: 300, y: 500, width: 1000, height: 180 },
+        clip: { x: 0, y: 225, width: 690, height: 120 },
         encoding: 'base64',
       });
       return tv.page.evaluate(async (data) => {
@@ -58,7 +60,7 @@ for (const way of ['webgl', '2d']) {
     const first = await bright();
     await wait(600);
     const second = new Set(await bright());
-    assert.ok(first.length > 100, `${first.length} bright points`);
+    assert.ok(first.length > 30, `${first.length} bright points`);
     assert.ok(first.filter((point) => second.has(point)).length < first.length * 0.3, 'they have moved');
     assert.deepEqual(tv.errors, []);
     await tv.close();

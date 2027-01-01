@@ -63,7 +63,7 @@ const PIXELS = `
   uniform sampler2D sheet;
   varying vec3 shown;
   void main() {
-    gl_FragColor = texture2D(sheet, shown.xy) * shown.z;
+    gl_FragColor = texture2D(sheet, shown.xy, -0.8) * shown.z; // a sharper copy than the chip would take
   }`;
 
 type PaintAll = Painter['paint'];

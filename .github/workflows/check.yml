@@ -22,4 +22,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm run check 2>&1 | tee check.log
+        shell: bash # stops at the first failure of a pipe
+      - name: Name what has failed
+        if: failure()
+        run: grep -E 'not ok|✖|error' check.log | sort -u | head -n 20 | sed 's/^ */::error::/'
