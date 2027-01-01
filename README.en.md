@@ -1,0 +1,69 @@
+<div align="center">
+
+<img src="public/extraLargeIcon.png" width="112" alt="" />
+
+# Aura
+
+A launcher in the style of Apple TV for rooted LG webOS TVs
+
+[![Check](https://github.com/lowfie/aura/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/lowfie/aura/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/lowfie/aura)](https://github.com/lowfie/aura/releases/latest)
+
+[Русский](README.md) · **English**
+
+<img src="docs/images/main.jpg" alt="The main screen with the New Year decorations" />
+
+</div>
+
+## Features
+
+- **Main screen** with favorites, a clock, the weather and HDMI devices. Tiles can be moved, hidden and dragged.
+- **Weather:** OK on the widget opens the hourly and 10-day forecast, wind, pressure, UV index and more.
+- **Looks:** light and dark theme, transparency, photos and live wallpapers, clock styles and fonts, with a preview.
+- **Holidays:** snow, a garland and drawn figures appear by date; they can be turned off.
+- **Buttons and the pointer** of the Magic Remote work equally well.
+- English and Russian.
+
+| Weather                             | Settings                              |
+| ----------------------------------- | ------------------------------------- |
+| ![Weather](docs/images/weather.jpg) | ![Settings](docs/images/settings.jpg) |
+| **Apps**                            | **Light theme**                       |
+| ![Apps](docs/images/apps.jpg)       | ![Light theme](docs/images/light.jpg) |
+
+## Installation
+
+You need a rooted LG TV, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) and
+[Home Chooser](https://github.com/webosbrew/home-chooser). Tested on an LG G5 with webOS 25, not on other models.
+
+1. Add this repository in the settings of Homebrew Channel:
+
+   ```
+   https://raw.githubusercontent.com/lowfie/aura/homebrew/apps.json
+   ```
+
+2. Install Aura from the list of apps. New versions appear there too.
+3. Choose Aura as the launcher in Home Chooser.
+
+## Development
+
+TypeScript and Vite, no frameworks. Needs Node.js 18 or 20, and Chrome for the tests.
+
+```sh
+npm install
+npm run dev      # demo in the browser, http://localhost:5173
+npm run check    # formatting, ESLint, build and tests in Chrome
+npm run package  # .ipk package in release/
+```
+
+The other documents are in Russian: [architecture](ARCHITECTURE.md), [contributing](CONTRIBUTING.md),
+[changelog](CHANGELOG.md).
+
+## Credits
+
+- [Home Chooser](https://github.com/webosbrew/home-chooser): the Home button, the lists of apps and inputs. Its client is
+  in `src/platform/vendor` (Apache-2.0).
+- [Open-Meteo](https://open-meteo.com/): weather.
+- [Wikimedia Commons](WALLPAPERS.md): wallpaper photos (CC0).
+- [Fontsource](https://fontsource.org/): fonts (OFL).
+
+Not affiliated with LG or Apple. Names of apps belong to their owners.

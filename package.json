@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Aura: a launcher for rooted LG webOS TVs",
+  "homepage": "https://github.com/lowfie/aura#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lowfie/aura.git"
+  },
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",

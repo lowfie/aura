@@ -1,37 +1,50 @@
+<div align="center">
+
+<img src="public/extraLargeIcon.png" width="112" alt="" />
+
 # Aura
 
-Лаунчер для LG webOS TV с root (webOS 25, LG G5) в стиле Apple TV. TypeScript и Vite, без фреймворков.
+Лаунчер в стиле Apple TV для телевизоров LG webOS с root
 
-    npm install
-    npm run dev      # демо в браузере, http://localhost:5173
-    npm run build    # проверка типов и сборка в dist/
-    npm run check    # форматирование, ESLint, сборка и тесты в Chrome
-    npm run icons    # иконки приложения из assets/icon.svg
+[![Check](https://github.com/lowfie/aura/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/lowfie/aura/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/lowfie/aura)](https://github.com/lowfie/aura/releases/latest)
 
-## Установка на телевизор
+**Русский** · [English](README.en.md)
 
-Нужны root, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) и
-[Home Chooser](https://github.com/webosbrew/home-chooser).
+<img src="docs/images/main.jpg" alt="Главный экран в новогоднем оформлении" />
 
-1. В Homebrew Channel откройте настройки и добавьте репозиторий:
-   `https://raw.githubusercontent.com/lowfie/aura/homebrew/apps.json`
+</div>
+
+## Возможности
+
+- **Главный экран** с избранным, часами, погодой и устройствами HDMI. Плитки можно переставлять, скрывать и перетаскивать.
+- **Погода:** OK на виджете открывает прогноз по часам и на 10 дней, ветер, давление, УФ-индекс и другое.
+- **Оформление:** светлая и тёмная тема, прозрачность, фото и живые обои, стили и шрифты часов. Изменения видны сразу.
+- **Праздники:** снег, гирлянда и рисованные фигуры появляются по датам; их можно выключить.
+- **Пульт и указатель** Magic Remote работают одинаково удобно.
+- Русский и английский язык.
+
+| Погода                              | Настройки                              |
+| ----------------------------------- | -------------------------------------- |
+| ![Погода](docs/images/weather.jpg)  | ![Настройки](docs/images/settings.jpg) |
+| **Приложения**                      | **Светлая тема**                       |
+| ![Приложения](docs/images/apps.jpg) | ![Светлая тема](docs/images/light.jpg) |
+
+## Установка
+
+Нужны телевизор LG с root, [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) и
+[Home Chooser](https://github.com/webosbrew/home-chooser). Проверено на LG G5 с webOS 25; на других моделях не проверялось.
+
+1. В настройках Homebrew Channel добавьте репозиторий:
+
+   ```
+   https://raw.githubusercontent.com/lowfie/aura/homebrew/apps.json
+   ```
+
 2. Установите Aura из списка приложений. Новые версии появляются там же.
 3. Выберите Aura лаунчером в Home Chooser.
 
-## Выпуск версии
-
-    npm version patch         # или minor: меняет package.json, создаёт коммит и тег
-    git push --follow-tags
-
-Дальше всё делает GitHub (`.github/workflows/release.yml`): проверяет код, собирает пакет, создаёт релиз и обновляет
-`apps.json` в ветке `homebrew`, который читает Homebrew Channel.
-
-## Разработка
-
-Устройство кода: `ARCHITECTURE.md`.
-
-В браузере вместо телевизора работает демо-набор приложений (`src/platform/demo.ts`).
-Состояния для проверки: `?hcmock=absent`, `?hcmock=not-home`, `?hcmock=before-elevation`.
+## Управление
 
 | Пульт         | Клавиатура       | Действие                             |
 | ------------- | ---------------- | ------------------------------------ |
@@ -40,8 +53,32 @@
 | Удерживать OK | Удерживать Enter | Меню: переместить, избранное, скрыть |
 | Back          | Esc              | Назад                                |
 
-Указателем (мышь или Magic Remote) избранное можно перетаскивать, а праздничные фигуры нажимать.
-Праздники включаются по датам из `src/features/holidays/calendar.ts` или вручную в настройках.
+Указателем избранное можно перетаскивать, а праздничные фигуры нажимать.
 
-Кнопку Home, список приложений, иконки и входы даёт [Home Chooser](https://github.com/webosbrew/home-chooser);
-его клиент лежит в `src/platform/vendor` (Apache-2.0). Обои: `WALLPAPERS.md`. Погода: Open-Meteo.
+## Разработка
+
+TypeScript и Vite, без фреймворков. Нужны Node.js 18 или 20 и Chrome для тестов.
+
+```sh
+npm install
+npm run dev      # демо в браузере, http://localhost:5173
+npm run check    # форматирование, ESLint, сборка и тесты в Chrome
+npm run package  # пакет .ipk в release/
+```
+
+Вместо телевизора в браузере работает демо-набор приложений. Состояния Home Chooser для проверки: `?hcmock=absent`,
+`?hcmock=not-home`, `?hcmock=before-elevation`.
+
+- [Устройство кода](ARCHITECTURE.md)
+- [Как участвовать и выпускать версии](CONTRIBUTING.md)
+- [Список изменений](CHANGELOG.md)
+
+## Благодарности
+
+- [Home Chooser](https://github.com/webosbrew/home-chooser): кнопка Home, список приложений и входов. Его клиент лежит в
+  `src/platform/vendor` (Apache-2.0).
+- [Open-Meteo](https://open-meteo.com/): погода.
+- [Wikimedia Commons](WALLPAPERS.md): фотографии обоев (CC0).
+- [Fontsource](https://fontsource.org/): шрифты (OFL).
+
+Проект не связан с LG и Apple. Названия приложений принадлежат их владельцам.

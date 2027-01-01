@@ -1,0 +1,25 @@
+name: Ошибка / Bug
+description: Что-то работает не так / Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что произошло / What happened
+      description: Что вы сделали, что увидели и чего ожидали. / What you did, saw and expected.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия Aura / Aura version
+      description: Настройки → О программе / Settings → About
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: Телевизор и webOS / TV and webOS
+      placeholder: LG G5, webOS 25
+    validations:
+      required: true
