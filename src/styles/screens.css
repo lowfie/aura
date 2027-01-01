@@ -6,7 +6,7 @@
 .screen {
   position: absolute;
   inset: 0;
-  transition: transform 560ms var(--glide, ease);
+  transition: transform 300ms var(--glide, ease);
   will-change: transform, opacity; /* opacity for .painting: a change of this list means painting again */
 }
 .screen.before {
@@ -51,7 +51,7 @@
 .scroller {
   position: relative;
   padding: 0 90px;
-  transition: transform 520ms var(--glide);
+  transition: transform 340ms var(--glide);
   will-change: transform;
 }
 [data-motion='reduced'] .scroller {

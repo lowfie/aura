@@ -1,7 +1,7 @@
 import { focusKey } from '../../core/focus';
 import { settings } from '../../state/settings';
 
-const SLIDE = { duration: 420, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+const SLIDE = { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
 const FADE = { duration: 260 };
 
 /** Redraws a screen and slides every tile from its old place to the new one. */

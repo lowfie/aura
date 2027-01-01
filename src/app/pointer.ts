@@ -17,7 +17,7 @@ const WHEEL_MS = 130;
 /** One turn of the wheel: a row of tiles. */
 const WHEEL_DISTANCE = 230;
 /** A little longer than the scrolling itself. */
-const SCROLL_MS = 540;
+const SCROLL_MS = 360;
 /** After a key the pointer takes over again only when it is really moved: a hand on the remote always shakes. */
 const WAKE_DISTANCE = 70;
 const WAKE_MS = 500;

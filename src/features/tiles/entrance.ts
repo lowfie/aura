@@ -1,8 +1,8 @@
 /** The tiles come in one after another when the launcher appears: after a start and on every return. */
 import { settings } from '../../state/settings';
 
-const DURATION_MS = 620;
-const STAGGER_MS = 55;
+const DURATION_MS = 440;
+const STAGGER_MS = 32;
 /** Further down the apps are not seen, or only at the edge. */
 const MAX_TILES = 21;
 

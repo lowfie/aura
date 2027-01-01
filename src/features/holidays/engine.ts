@@ -51,8 +51,11 @@ const MAX_GROWTH_SECONDS = 1;
 const TURN_MS = 48;
 /** Every so many turns it is the glow's. */
 const GLOW_TURN = 4;
-/** Below this the scene gets lighter, so that the launcher itself stays smooth. */
-const MIN_FPS = 48;
+/**
+ * Below the first the scene gets lighter, so that the launcher itself stays smooth. If even that is too much
+ * for the TV, below the second, nothing falls any more; the garland, the figures and the lying snow stay.
+ */
+const MIN_FPS = [48, 40];
 const FPS_WINDOW_MS = 2000;
 /** The start, and the painting ahead after it, are always slow and say nothing about the scene. */
 const WARM_UP_MS = 9000;
@@ -88,7 +91,8 @@ export function startEngine(
   const backContext = back.getContext('2d');
   const frontContext = front.getContext('2d');
   let resolution = scene.isSoft ? LOW_RESOLUTION : FULL_RESOLUTION;
-  let isLightened = false;
+  /** How many steps lighter the scene is. */
+  let lightness = 0;
   let flowing = createFlows(scene, amount);
   let flying: Particle[] = [];
   let surfaces = new Map<string, Surface>();
@@ -97,6 +101,7 @@ export function startEngine(
   const behind: Particle[] = [];
   const inFront: Particle[] = [];
   let isBackEmpty = false;
+  let isFrontEmpty = false;
   let pointer: Point | null = null;
   let untilSalute = random(SALUTE_PAUSE);
   let lastFrame = performance.now();
@@ -139,7 +144,7 @@ export function startEngine(
       const isBehind = particle.behaviour === 'pass' || particle.y < particle.behindUntil;
       (isBehind ? behind : inFront).push(particle);
     }
-    if (isLightened) flowing = flowing.filter(({ isGone }) => !isGone);
+    if (lightness) flowing = flowing.filter(({ isGone }) => !isGone);
     for (const particle of flying) {
       particle.speedY += GRAVITY * particle.weight * seconds;
       particle.size = Math.max(1, particle.size + particle.growth * seconds);
@@ -165,11 +170,7 @@ export function startEngine(
 
     if (backContext) drawBack(backContext);
     if (!isMoving || (isTurn && isGlowTurn)) garland?.drawGlow(now);
-    if (frontContext) {
-      clearCanvas(frontContext);
-      drawParticles(frontContext, inFront, resolution);
-      drawParticles(frontContext, flying, resolution);
-    }
+    if (frontContext) drawFront(frontContext);
   }
 
   function growNext(now: number): void {
@@ -186,6 +187,15 @@ export function startEngine(
     isBackEmpty = !behind.length;
     clearCanvas(context);
     drawParticles(context, behind, resolution);
+  }
+
+  function drawFront(context: CanvasRenderingContext2D): void {
+    const isEmpty = !inFront.length && !flying.length;
+    if (isEmpty && isFrontEmpty) return;
+    isFrontEmpty = isEmpty;
+    clearCanvas(context);
+    drawParticles(context, inFront, resolution);
+    drawParticles(context, flying, resolution);
   }
 
   function throwOff(particles: Particle[], { box }: Surface): void {
@@ -265,14 +275,15 @@ export function startEngine(
     const elapsed = now - fpsStart;
     if (elapsed < FPS_WINDOW_MS) return;
     // A much longer window means that the page was in the background, not that it is slow.
-    const isSlow = elapsed < FPS_WINDOW_MS * 2 && (frames * 1000) / elapsed < MIN_FPS;
+    const isSlow = elapsed < FPS_WINDOW_MS * 2 && (frames * 1000) / elapsed < MIN_FPS[lightness];
     fpsStart = now;
     frames = 0;
-    if (!isSlow || isLightened) return;
-    isLightened = true;
-    setResolution(LOW_RESOLUTION);
+    if (!isSlow) return;
+    lightness++;
+    front.dataset.lightness = String(lightness); // for the tests
+    if (lightness === 1) setResolution(LOW_RESOLUTION);
     // Half of them do not come back once they have fallen: none may vanish in the air.
-    flowing.forEach((particle, i) => (particle.isLast = i % 2 === 1));
+    flowing.forEach((particle, i) => (particle.isLast = lightness > 1 || i % 2 === 1));
   }
 
   function setResolution(value: number): void {

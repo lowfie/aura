@@ -34,7 +34,7 @@ import { isMenuOpen } from '../ui/menu';
 import { drawStaleScreens } from './drawing';
 
 /** A little longer than the slide in screens.css. */
-const SLIDE_MS = 640;
+const SLIDE_MS = 360;
 
 /** Where the highlight was on each screen. */
 const lastKey: Partial<Record<Screen, string>> = {};

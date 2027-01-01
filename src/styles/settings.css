@@ -52,7 +52,7 @@ nav h1 {
 .pane-body {
   position: relative;
   padding: 40px;
-  transition: transform 480ms var(--glide);
+  transition: transform 320ms var(--glide);
 }
 [data-motion='reduced'] .pane-body {
   transition: none;
@@ -191,7 +191,7 @@ nav h1 {
   position: relative;
   display: flex;
   gap: 20px;
-  transition: transform 480ms var(--glide);
+  transition: transform 320ms var(--glide);
   will-change: transform;
 }
 [data-motion='reduced'] .strip {
@@ -281,7 +281,7 @@ nav h1 {
 
 /* Another category comes in from the right. `translate` leaves the scroll position in `transform` alone. */
 .pane-body.arriving {
-  animation: arrive 380ms var(--glide);
+  animation: arrive 260ms var(--glide);
 }
 [data-motion='reduced'] .pane-body.arriving {
   animation: none;

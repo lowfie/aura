@@ -14,16 +14,16 @@ import { degrees } from './widget';
 
 const SHOWN_HOURS = 12;
 /** The window has grown most of the way by then. */
-const GLASS_MS = 260;
-const PART_MS = 50;
+const GLASS_MS = 180;
+const PART_MS = 34;
 /** A chance of rain below this is not worth a word. */
 const WORTH_SAYING = 15;
 /** So much warmer or colder than it is, in degrees, is felt. */
 const FELT_DIFFERENCE = 2;
 const HPA_TO_MMHG = 0.750062;
 
-const GROW: KeyframeAnimationOptions = { duration: 480, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
-const SHRINK: KeyframeAnimationOptions = { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' };
+const GROW: KeyframeAnimationOptions = { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+const SHRINK: KeyframeAnimationOptions = { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' };
 
 /** Null while there is no forecast. */
 export function weatherPage(): HTMLElement | null {

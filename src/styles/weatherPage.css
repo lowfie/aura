@@ -33,8 +33,8 @@
 /* Text on glass needs a calm background: the main screen makes room, the wallpaper and the snow stay. */
 .main-screen {
   transition:
-    transform 560ms var(--glide, ease),
-    opacity 280ms ease;
+    transform 300ms var(--glide, ease),
+    opacity 220ms ease;
 }
 .behind .main-screen {
   opacity: 0;
@@ -58,7 +58,7 @@
 }
 .weather-page .in {
   visibility: visible;
-  animation: part-in 520ms var(--glide) backwards;
+  animation: part-in 340ms var(--glide) backwards;
   transition: opacity 180ms ease;
   will-change: transform, opacity;
 }

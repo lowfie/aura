@@ -59,8 +59,8 @@
   background: var(--control-active);
   opacity: 0;
   transition:
-    transform 480ms var(--glide),
-    width 480ms var(--glide),
+    transform 300ms var(--glide),
+    width 300ms var(--glide),
     background 320ms ease,
     opacity 260ms ease;
 }

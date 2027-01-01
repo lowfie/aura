@@ -11,6 +11,7 @@ export interface AppIcon {
 
 const BATCH = 32;
 const MAX_STALLS = 3;
+const RETRIES_MS = [4000, 15_000, 60_000];
 /** Largest first; the first two need API level 3. */
 const SIZES = ['extraLargeIcon', 'mediumLargeIcon', 'largeIcon', 'icon'] as const;
 type IconSize = (typeof SIZES)[number];
@@ -23,23 +24,41 @@ export const appIcon = (key: string): AppIcon | undefined => icons.get(key);
 /** Carries the key of the app whose icon has arrived. */
 export const appIconLoaded = createSignal<string>();
 
-/** Loads icons that are new or have changed. */
+/** Loads icons that are new or have changed. What fails is asked for again later: right after start the TV is busy. */
 export async function loadAppIcons(apps: AppItem[]): Promise<void> {
-  let wanted = apps.filter((app) => requested.get(app.key) !== (app.iconPath ?? ''));
+  const wanted = apps.filter((app) => requested.get(app.key) !== (app.iconPath ?? ''));
   wanted.forEach((app) => requested.set(app.key, app.iconPath ?? ''));
+  const failed = await loadAnySize(wanted);
+  if (failed.length) retry(failed, 0);
+}
+
+function retry(apps: AppItem[], attempt: number): void {
+  if (attempt === RETRIES_MS.length) return;
+  setTimeout(() => {
+    // A newer path has been asked for by itself in the meantime.
+    const wanted = apps.filter((app) => requested.get(app.key) === (app.iconPath ?? ''));
+    void loadAnySize(wanted).then((failed) => failed.length && retry(failed, attempt + 1));
+  }, RETRIES_MS[attempt]);
+}
+
+/** Returns the apps that are left without an icon. */
+async function loadAnySize(apps: AppItem[]): Promise<AppItem[]> {
+  let wanted = apps;
   for (const size of HomeChooser.supports(3) ? SIZES : SIZES.slice(2)) {
-    if (!wanted.length) return;
-    wanted = await loadSize(wanted, size);
+    if (wanted.length) wanted = await loadSize(wanted, size);
   }
+  return wanted;
 }
 
 /** Loads one size and returns the apps that do not have it. */
 async function loadSize(apps: AppItem[], size: IconSize): Promise<AppItem[]> {
   const missing: AppItem[] = [];
   let queue = apps;
+  let count = BATCH;
   let stalls = 0;
   while (queue.length && stalls < MAX_STALLS) {
-    const batch = queue.slice(0, BATCH);
+    const batch = queue.slice(0, count);
+    const rest = queue.slice(count);
     // A reply holds a limited amount of data; the rest has to be asked for again.
     const again: AppItem[] = [];
     try {
@@ -55,10 +74,12 @@ async function loadSize(apps: AppItem[], size: IconSize): Promise<AppItem[]> {
       );
     } catch (error) {
       console.warn('getIcons', error);
-      batch.forEach((app) => requested.delete(app.key));
+      // One bad icon may spoil the reply for all: with fewer at a time the others get through.
+      again.push(...batch);
+      count = Math.max(1, Math.ceil(count / 4));
     }
     stalls = again.length === batch.length ? stalls + 1 : 0;
-    queue = [...again, ...queue.slice(BATCH)];
+    queue = [...again, ...rest];
   }
   return [...missing, ...queue]; // too large for a reply even one by one: a smaller size may fit
 }

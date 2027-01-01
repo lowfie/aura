@@ -24,11 +24,11 @@ A launcher in the style of Apple TV for rooted LG webOS TVs
 - **Buttons and the pointer** of the Magic Remote work equally well.
 - English and Russian.
 
-| Weather                             | Settings                              |
-| ----------------------------------- | ------------------------------------- |
-| ![Weather](docs/images/weather.jpg) | ![Settings](docs/images/settings.jpg) |
-| **Apps**                            | **Light theme**                       |
-| ![Apps](docs/images/apps.jpg)       | ![Light theme](docs/images/light.jpg) |
+| Weather                                   | Settings                              |
+| ----------------------------------------- | ------------------------------------- |
+| ![Weather](docs/images/weather.jpg)       | ![Settings](docs/images/settings.jpg) |
+| **Wallpapers**                            | **Light theme**                       |
+| ![Wallpapers](docs/images/wallpapers.jpg) | ![Light theme](docs/images/light.jpg) |
 
 ## Installation
 

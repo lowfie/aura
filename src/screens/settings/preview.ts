@@ -44,7 +44,7 @@ export function renderPreview(options: PreviewOptions): void {
     Object.assign(canvas.dataset, { theme, clock: clockStyle, weather: weatherStyle });
   });
   if (isAnimated)
-    canvas.animate([{ opacity: 0, transform: 'translateY(24px)' }, {}], { duration: 640, easing: 'ease-out' });
+    canvas.animate([{ opacity: 0, transform: 'translateY(24px)' }, {}], { duration: 380, easing: 'ease-out' });
 }
 
 /** Pictures often arrive together: one more drawing for all of them. */

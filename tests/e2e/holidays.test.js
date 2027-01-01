@@ -143,3 +143,19 @@ test('the corner of the tabs wears something for each holiday, and nothing witho
   assert.equal(await tv.count('.holiday-hat'), 0);
   await tv.close();
 });
+
+test('on a slow TV the snow gives way to the launcher in two steps', async () => {
+  const tv = await openLauncher({ settings: { holiday: 'newYear' } });
+  await tv.page.evaluateOnNewDocument(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (run) => request(() => request(run)); // 30 frames a second
+  });
+  await tv.page.reload();
+  const lightness = () => tv.page.evaluate(() => document.querySelector('#holiday-front canvas').dataset.lightness);
+  await wait(8000);
+  assert.equal(await lightness(), undefined);
+  await wait(9000);
+  assert.equal(await lightness(), '2');
+  assert.deepEqual(tv.errors, []);
+  await tv.close();
+});

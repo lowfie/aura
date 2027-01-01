@@ -18,13 +18,13 @@ const PREVIEW_DELAY = 260;
 /** A category opens when the highlight has arrived and stays: building a pane takes a frame or two. */
 const CATEGORY_DELAY = 240;
 /** The first one comes after the slide, which needs all the speed there is. */
-const OPENING_MS = 620;
+const OPENING_MS = 360;
 
 /** A highlighted control keeps this distance from the edges, so that the next one can be seen. */
 const PANE_MARGIN = 170;
 
 const TURN_DISTANCE = 36;
-const TURN_MS = 320;
+const TURN_MS = 240;
 /** Three pictures with their gaps. */
 const STRIP_PAGE = 657;
 const STRIP_MARGIN = 110;
