@@ -1,8 +1,9 @@
 <div align="center">
 
-<img src="public/extraLargeIcon.png" width="112" alt="" />
-
-# Aura
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg" />
+  <img src="docs/images/logo-light.svg" width="300" alt="Aura" />
+</picture>
 
 Лаунчер в стиле Apple TV для телевизоров LG webOS с root
 

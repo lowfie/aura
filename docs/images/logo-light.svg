@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="70 76 962 372">
+  <title>Aura</title>
+  <defs>
+    <linearGradient id="left" x1="250" y1="120" x2="130" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff9a7a"/>
+      <stop offset=".45" stop-color="#ff5f9e"/>
+      <stop offset="1" stop-color="#a24dff"/>
+    </linearGradient>
+    <linearGradient id="right" x1="262" y1="120" x2="382" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b06bff"/>
+      <stop offset=".5" stop-color="#4f74ff"/>
+      <stop offset="1" stop-color="#25dccb"/>
+    </linearGradient>
+    <filter id="aura" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="11"/></filter>
+    <clipPath id="on-right"><path d="M221 167A39 39 0 0 1 291 133L399 349A39 39 0 0 1 329 383Z"/></clipPath>
+  </defs>
+  <!-- The A is the one of assets/icon.svg. -->
+  <g fill="none" stroke-width="78" stroke-linecap="round">
+    <g filter="url(#aura)" opacity=".22">
+      <path d="M256 150 148 366" stroke="url(#left)"/>
+      <path d="M256 150 364 366" stroke="url(#right)"/>
+    </g>
+    <path d="M256 150 364 366" stroke="url(#right)"/>
+    <g clip-path="url(#on-right)"><path d="M262 158 154 374" stroke="#120a3c" opacity=".55" filter="url(#soft)"/></g>
+    <path d="M256 150 148 366" stroke="url(#left)"/>
+  </g>
+  <circle cx="256" cy="352" r="25" fill="#1b1546"/>
+  <g fill="none" stroke="#1b1546" stroke-width="50" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M458 225V314a66 66 0 0 0 132 0V225V380"/>
+    <path d="M684 225V380M684 293a68 68 0 0 1 68 -68"/>
+    <path d="M977 225V380M977 302.5a77.5 77.5 0 1 1 -155 0a77.5 77.5 0 1 1 155 0"/>
+  </g>
+</svg>
