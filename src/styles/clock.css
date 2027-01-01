@@ -1,6 +1,6 @@
 .clock {
   color: var(--clock-color);
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 4px 36px rgba(0, 0, 0, 0.32);
   opacity: var(--clock-opacity);
 }
 
@@ -89,6 +89,7 @@
   border: 1px solid var(--panel-border);
   border-radius: calc(var(--radius) + 10px);
   background: var(--glass);
+  box-shadow: var(--edge);
   text-shadow: none;
 }
 [data-clock='card'] .clock-digits {

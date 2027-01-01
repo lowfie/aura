@@ -1,12 +1,19 @@
 /* Design tokens. The data attributes and --accent, --columns, --clock-* come from features/theme.ts. */
 .themed {
-  --text: #fff;
-  --text-dimmed: rgba(255, 255, 255, 0.68);
-  --panel-rgb: 22, 25, 36;
-  --panel-alpha: 0.46;
-  --panel-border: rgba(255, 255, 255, 0.14);
-  --control: rgba(255, 255, 255, 0.12);
-  --control-active: rgba(255, 255, 255, 0.16);
+  /* Not pure white: on a large screen in a dark room it dazzles. */
+  --text: #f5f6fa;
+  --text-dimmed: rgba(240, 243, 255, 0.72);
+  --panel-rgb: 17, 21, 35;
+  --panel-alpha: 0.44;
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --control: rgba(255, 255, 255, 0.1);
+  --control-active: rgba(255, 255, 255, 0.18);
+  /*
+   * Glass: light falls on it from above, and its upper edge shines. The sheen is only for small panels: a gradient
+   * as wide as the weather window or the settings takes a TV 60 ms to paint, the edge next to nothing.
+   */
+  --sheen: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0)) 0 0 / 100% 120px no-repeat;
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   --radius: 26px;
   --radius-line: 24px;
   --radius-device: 20px;
@@ -15,7 +22,7 @@
   --speed: 300ms;
   --glide: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --glass: rgba(var(--panel-rgb), var(--panel-alpha));
+  --glass: var(--sheen), rgba(var(--panel-rgb), var(--panel-alpha));
 
   /* Covers the wallpaper behind the lists of apps and settings, so that text can lie on it. */
   --veil: #000;
@@ -26,8 +33,8 @@
   --danger-focus: #d70015;
 
   /* The highlight is the same everywhere. */
-  --focus: #fff;
-  --on-focus: #14161c;
+  --focus: #f4f5f9;
+  --on-focus: #12141b;
 
   color: var(--text);
   font:
@@ -43,8 +50,10 @@
   --text-dimmed: rgba(20, 22, 28, 0.66);
   --panel-rgb: 244, 246, 250;
   --panel-alpha: 0.74;
-  --panel-border: rgba(255, 255, 255, 0.5);
-  --control: rgba(20, 22, 28, 0.09);
+  --panel-border: rgba(255, 255, 255, 0.55);
+  --sheen: linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0)) 0 0 / 100% 120px no-repeat;
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --control: rgba(20, 22, 28, 0.08);
   --control-active: rgba(20, 22, 28, 0.13);
 
   --veil: #eef1f6;

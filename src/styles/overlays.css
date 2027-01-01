@@ -28,6 +28,7 @@
   width: 620px;
   padding: 36px;
   border: 1px solid var(--panel-border);
+  box-shadow: var(--edge);
   border-radius: calc(var(--radius) + 14px);
   background: rgba(var(--panel-rgb), 0.97);
   transform: scale(0.9);

@@ -11,6 +11,7 @@ import { figureDrawings } from '../../features/holidays/actors';
 import { holidayStill } from '../../features/holidays/decorations';
 import { BULBS, placeOf } from '../../features/holidays/garland';
 import { CLOCK_FONTS, clockLook } from '../../features/theme';
+import { glowOf } from '../../features/tiles/tile';
 import { drawShade } from '../../features/wallpaper/shade';
 import { cityName } from '../../features/weather/cities';
 import { describeWeather } from '../../features/weather/conditions';
@@ -39,10 +40,11 @@ const RADIUS = { small: 14, medium: 26, large: 40 } as const;
 /** The same colours as in theme.css. */
 const THEMES = {
   dark: {
-    text: '#fff',
-    dimmed: 'rgba(255, 255, 255, 0.68)',
-    panel: '22, 25, 36',
-    alpha: { opLow: 0.72, opMid: 0.46, opHigh: 0.26 },
+    text: '#f5f6fa',
+    dimmed: 'rgba(240, 243, 255, 0.72)',
+    panel: '17, 21, 35',
+    alpha: { opLow: 0.72, opMid: 0.44, opHigh: 0.26 },
+    sheen: 0.12,
     control: 'rgba(255, 255, 255, 0.14)',
     border: 'rgba(255, 255, 255, 0.14)',
     veil: 'rgba(0, 0, 0, 0.34)',
@@ -52,6 +54,7 @@ const THEMES = {
     dimmed: 'rgba(20, 22, 28, 0.66)',
     panel: '244, 246, 250',
     alpha: { opLow: 0.9, opMid: 0.74, opHigh: 0.58 },
+    sheen: 0.4,
     control: 'rgba(20, 22, 28, 0.1)',
     border: 'rgba(255, 255, 255, 0.5)',
     veil: 'rgba(238, 241, 246, 0.72)',
@@ -172,6 +175,7 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
       height: place.height * (1 + 2 * grow),
     };
     const icon = appIcon(app.key);
+    if (isFocused) drawLight(app, place);
     if (isFocused)
       fillBox(
         { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 },
@@ -183,22 +187,40 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
     const art = icon && picture(icon.url, place.height * share);
     if (art) drawInside(art, box, share);
     else if (!icon)
-      text(app.title.charAt(0).toUpperCase(), box.x + box.width / 2, box.y + box.height / 2, {
-        size: 72,
-        weight: 600,
+      text(app.title, box.x + box.width / 2, box.y + box.height / 2, {
+        size: place.width * 0.115,
+        weight: 650,
         color: '#fff',
         align: 'center',
+        width: box.width - 36,
       });
+    shine(box, radius, 0.17, box.height * 0.45);
     drawSnow(box, radius, isFocused);
     if (settings.labels === 'onFocus' && !isFocused) return;
     const isOnPanel = screen === 'main' || settings.theme === 'light';
-    text(app.title, place.x + place.width / 2, place.y + place.height + (isFocused ? 40 : 32), {
+    text(app.title, place.x + place.width / 2, place.y + place.height + 34, {
       size: 24,
       weight: isFocused ? 600 : 500,
-      color: isOnPanel ? theme.text : '#fff',
+      color: isFocused ? theme.text : isOnPanel ? theme.dimmed : THEMES.dark.dimmed,
       align: 'center',
       width: place.width,
     });
+  }
+
+  /** The light behind the highlighted tile, see features/ambient.ts. */
+  function drawLight(app: AppItem, place: Box): void {
+    const color = settings.ambient && glowOf(app);
+    if (!color) return;
+    context.save();
+    context.globalAlpha = settings.theme === 'light' ? 0.6 : 0.72;
+    context.translate(place.x + place.width / 2, place.y + place.height / 2 + 20);
+    context.scale(470, 290);
+    const light = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+    light.addColorStop(0, color);
+    light.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    context.fillStyle = light;
+    context.fillRect(-1, -1, 2, 2);
+    context.restore();
   }
 
   /** Fits a picture into a share of the height, or fills the box with it. */
@@ -376,10 +398,10 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
             }));
     columns.forEach(({ title, icon, value, note }, i) => {
       const at = box.x + 32 + ((i + 0.5) * (box.width - 64)) / columns.length;
-      text(title, at, box.y + 172, { size: 20, color: dimmed, align: 'center' });
+      text(title, at, box.y + 172, { size: 22, color: dimmed, align: 'center' });
       drawIcon(icon, at, box.y + 207, 34, color);
       text(degrees(value), at, box.y + 243, { size: 24, color, align: 'center' });
-      text(note, at, box.y + 278, { size: 20, color: dimmed, align: 'center' });
+      text(note, at, box.y + 278, { size: 22, color: dimmed, align: 'center' });
     });
     return box;
   }
@@ -460,10 +482,19 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
 
   function panel(box: Box, corner: number, extraAlpha = 0): void {
     fillBox(box, corner, `rgba(${theme.panel}, ${theme.alpha[settings.opacity] + extraAlpha})`);
+    shine(box, corner, theme.sheen);
     drawSnow(box, corner);
   }
 
-  function fillBox({ x, y, width, height }: Box, corner: number, color: string): void {
+  /** Light from above on glass and tiles. */
+  function shine(box: Box, corner: number, strength: number, height = 120): void {
+    const light = context.createLinearGradient(0, box.y, 0, box.y + height);
+    light.addColorStop(0, `rgba(255, 255, 255, ${strength})`);
+    light.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    fillBox(box, corner, light);
+  }
+
+  function fillBox({ x, y, width, height }: Box, corner: number, color: string | CanvasGradient): void {
     const r = Math.min(corner, height / 2, width / 2);
     context.beginPath();
     context.moveTo(x + r, y);

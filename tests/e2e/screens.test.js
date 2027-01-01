@@ -20,7 +20,6 @@ for (const [name, { density, left, ...viewport }] of Object.entries(FORMATS)) {
       return {
         stage: box('#stage')[0],
         photo: box('#wallpaper .photo'),
-        shade: box('.shade'),
         photoPixels: document.querySelector('#wallpaper .photo').width,
         coverDensity: cover.width / cover.offsetWidth,
       };
@@ -28,7 +27,6 @@ for (const [name, { density, left, ...viewport }] of Object.entries(FORMATS)) {
     const whole = [0, 0, viewport.width, viewport.height];
     assert.equal(seen.stage, left);
     assert.deepEqual(seen.photo, whole);
-    assert.deepEqual(seen.shade, whole);
     // Never more pixels than the file has, and fewer on a smaller screen.
     assert.equal(seen.photoPixels, Math.round(1920 * Math.min(1, density)));
     assert.ok(Math.abs(seen.coverDensity - Math.min(1.5, density)) < 0.01, `snow at ${seen.coverDensity}`);

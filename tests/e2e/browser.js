@@ -16,12 +16,14 @@ after(() => Promise.all(browsers.map((browser) => browser.close())));
  * @param {string} [options.query] Demo state, for example `?hcmock=absent`.
  * @param {object} [options.settings] Saved settings to start with. Holidays are off unless given.
  * @param {object} [options.viewport] Size and `deviceScaleFactor` of the screen; Full HD unless given.
+ * @param {boolean} [options.hasWebgl] Without a graphics chip Chrome offers WebGL only when told to.
  * @param {string} [options.date] Pretends that the launcher starts on this day.
  */
-export async function openLauncher({ query = '', settings = {}, date, viewport } = {}) {
+export async function openLauncher({ query = '', settings = {}, date, viewport, hasWebgl = false } = {}) {
   const browser = await puppeteer.launch({
     executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome',
     defaultViewport: { width: 1920, height: 1080, ...viewport },
+    args: hasWebgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-3d-apis'],
   });
   browsers.push(browser);
   const page = await browser.newPage();

@@ -1,4 +1,3 @@
-import { isOldTv } from '../core/oldBrowser';
 import { createSignal } from '../core/signal';
 import { load, save, savedRestored } from '../core/storage';
 
@@ -24,7 +23,10 @@ export interface Settings {
   accent: string;
   opacity: 'opLow' | 'opMid' | 'opHigh';
   corners: Size;
-  motion: 'full' | 'reduced';
+  /** `auto` follows the TV: see motion.ts. */
+  motion: 'auto' | 'rich' | 'calm' | 'reduced';
+  /** A soft light in the colour of the highlighted app. */
+  ambient: boolean;
   /** Explanations of how things work. Errors and the help while a tile is moved always stay. */
   hideHints: boolean;
 
@@ -69,8 +71,8 @@ const DEFAULTS: Readonly<Settings> = {
   accent: '#0a84ff',
   opacity: 'opMid',
   corners: 'medium',
-  // Without animations nothing falls and the wallpaper stands still, which an old TV could not keep up with.
-  motion: isOldTv ? 'reduced' : 'full',
+  motion: 'auto',
+  ambient: true,
   hideHints: false,
 
   wallpaper: 'haze',
@@ -140,5 +142,7 @@ function migrate(saved: Partial<Settings>): Partial<Settings> {
     migrated.clockWeight = 'thin';
   }
   if ((saved.holiday as string | undefined) === 'russiaDay') migrated.holiday = 'auto';
+  // It used to be the default, and the same for every TV.
+  if ((saved.motion as string | undefined) === 'full') migrated.motion = 'auto';
   return migrated;
 }

@@ -2,9 +2,9 @@ import { t } from '../i18n';
 import { createSignal } from '../core/signal';
 import { launchApp, TV_SETTINGS_APP } from '../platform/commands';
 import { isDemo } from '../platform/demo';
-import { settings } from '../state/settings';
 import { toast } from '../ui/toast';
 import { setCovered } from './wallpaper/player';
+import { isMoving } from '../state/motion';
 
 interface Target {
   id: string;
@@ -36,7 +36,7 @@ export async function launch(target: Target, tile?: HTMLElement): Promise<void> 
   const id = ++launchId;
   tile?.classList.add('zoom');
   document.body.classList.add('launching');
-  if (settings.motion === 'full') await wait(ZOOM_MS);
+  if (isMoving()) await wait(ZOOM_MS);
   if (id !== launchId) return; // the user has come back meanwhile
   setCovered(true);
   leaving.emit(true);

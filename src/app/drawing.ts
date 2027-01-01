@@ -5,7 +5,7 @@ import { applyScreenTheme, applyTheme } from '../features/theme';
 import { renderAppsScreen } from '../screens/appsScreen';
 import { renderMainScreen } from '../screens/mainScreen';
 import { currentScreen, screenElement } from '../screens/screens';
-import { settings } from '../state/settings';
+import { motion } from '../state/motion';
 
 const live = byId('live');
 const alwaysVisible = [byId('bar'), byId('overlays'), live.querySelector<HTMLElement>('.veil')!];
@@ -14,7 +14,7 @@ let isStale = false;
 
 /** The theme of the parts that can be seen now. */
 export function applyThemes(): void {
-  live.dataset.motion = settings.motion;
+  live.dataset.motion = motion();
   [...alwaysVisible, screenElement('settings')].forEach(applyTheme);
 }
 

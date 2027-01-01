@@ -1,14 +1,19 @@
 /** The tiles come in one after another when the launcher appears: after a start and on every return. */
-import { settings } from '../../state/settings';
+import { isRich } from '../../state/motion';
 
 const DURATION_MS = 440;
 const STAGGER_MS = 32;
 /** Further down the apps are not seen, or only at the edge. */
 const MAX_TILES = 21;
+/** When the first row has nearly arrived. */
+const NAMES_MS = 420;
+const NAMES_FADE_MS = 300;
+
+let namesTimer = 0;
 
 /** Only what is a layer anyway moves, so the TV has nothing to paint. */
 export function bringTilesIn(screen: HTMLElement): void {
-  if (settings.motion !== 'full') return;
+  if (!isRich()) return;
   const tiles = Array.from(screen.querySelectorAll('.tile')).slice(0, MAX_TILES);
   tiles.forEach((tile, i) => {
     // Without a last frame each ends in its own state: the highlighted tile is larger than the others.
@@ -21,6 +26,13 @@ export function bringTilesIn(screen: HTMLElement): void {
     tile
       .querySelector('.tile-card')
       ?.animate([{ opacity: 0, transform: 'translate3d(0, 46px, 0) scale(0.72)' }, {}], options);
-    tile.querySelector('.tile-name')?.animate([{ opacity: 0, transform: 'translate3d(0, 30px, 0)' }, {}], options);
   });
+  // The names are not layers of their own. They fade in together, by their colour.
+  screen.classList.remove('entered');
+  screen.classList.add('entering');
+  clearTimeout(namesTimer);
+  namesTimer = window.setTimeout(() => {
+    screen.classList.replace('entering', 'entered');
+    namesTimer = window.setTimeout(() => screen.classList.remove('entered'), NAMES_FADE_MS);
+  }, NAMES_MS);
 }

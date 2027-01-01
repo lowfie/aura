@@ -1,10 +1,11 @@
 /** The settings screen: categories on the left, the open pane in the middle, the preview on the right. */
 import { h } from '../../core/dom';
 import { morph } from '../../core/morph';
-import { findFocusable, focus, focusable, focused, focusKey, type Means } from '../../core/focus';
+import { findFocusable, focus, focusable, focused, focusKey, focusMoved, type Means } from '../../core/focus';
 import { t } from '../../i18n';
 import { settings, type Settings } from '../../state/settings';
 import { icon } from '../../ui/icons';
+import { placeThumb } from '../../ui/thumb';
 import { currentScreen, screenElement } from '../screens';
 import { reveal, scrollBy } from '../scroller';
 import { controlOf, forgetControls } from './controls';
@@ -12,6 +13,7 @@ import { PANES } from './panes';
 import { appKeyOf } from './panes/apps';
 import type { Pane } from './panes/pane';
 import { renderPreview, type PreviewOptions } from './preview';
+import { isMoving } from '../../state/motion';
 
 /** The highlight arrives first, and quick presses of the arrows skip the preview. */
 const PREVIEW_DELAY = 260;
@@ -86,7 +88,9 @@ export function renderSettings(): void {
   const nav = h('nav', h('h1', t('settings')), ...PANES.map(categoryButton));
   const oldNav = root.querySelector('nav');
   if (oldNav) morph(oldNav, nav);
-  else root.replaceChildren(h('div.sheet', nav, h('div.pane'), h('div.preview-column', h('p'))));
+  else root.replaceChildren(h('div.sheet', h('i.nav-thumb'), nav, h('div.pane'), h('div.preview-column', h('p'))));
+
+  placeNavThumb();
 
   const oldBody = paneBody();
   const body = paneContent();
@@ -103,9 +107,21 @@ export function renderSettings(): void {
   if (currentScreen() === 'settings') refreshPreview();
 }
 
+/** Under the highlighted category, or else the open one. */
+function placeNavThumb(): void {
+  const thumb = root.querySelector<HTMLElement>('.nav-thumb');
+  const target =
+    root.querySelector<HTMLElement>('.category.focus') ?? root.querySelector<HTMLElement>('.category.active');
+  if (thumb) placeThumb(thumb, target, target?.classList.contains('focus') ?? false);
+}
+
+focusMoved.on(() => {
+  if (currentScreen() === 'settings') placeNavThumb();
+});
+
 function categoryButton(pane: Pane): HTMLElement {
   const spec = pane === openPane ? 'div.category.active' : 'div.category';
-  return h(spec, focusable(categoryKey(pane), 'categories'), icon(pane.icon), t(pane.title));
+  return h(spec, focusable(categoryKey(pane), 'categories'), icon(pane.icon), h('span', t(pane.title)));
 }
 
 function paneContent(): HTMLElement {
@@ -167,7 +183,7 @@ export function chosenOption(from: HTMLElement, to: HTMLElement): HTMLElement {
 export function turnSetting(element: HTMLElement, by: 1 | -1): boolean {
   if (!controlOf(focusKey(element))?.turn?.(by)) return false;
   const value = findFocusable(root, focusKey(element))?.querySelector<HTMLElement>('.step-value');
-  if (value && settings.motion === 'full') slideIn(value, by);
+  if (value && isMoving()) slideIn(value, by);
   return true;
 }
 

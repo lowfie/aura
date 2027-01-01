@@ -6,6 +6,7 @@ import { t } from '../i18n';
 import { network } from '../platform/network';
 import { settings } from '../state/settings';
 import { icon, type IconName } from '../ui/icons';
+import { placeThumb } from '../ui/thumb';
 import type { Screen } from './screens';
 
 export const topBar = byId('bar');
@@ -44,18 +45,7 @@ function placeThumbs(): void {
   for (const thumb of thumbs()) {
     const group = thumb.parentElement;
     const target = group?.querySelector<HTMLElement>('.tab.focus') ?? group?.querySelector<HTMLElement>('.tab.active');
-    thumb.classList.toggle('on', !!target);
-    thumb.classList.toggle('bright', target?.classList.contains('focus') ?? false);
-    if (!target) continue;
-    // Coming from nowhere it appears in place instead of flying in.
-    const isNew = !thumb.style.width;
-    if (isNew) thumb.style.transition = 'none';
-    thumb.style.width = `${target.offsetWidth}px`;
-    thumb.style.transform = `translate3d(${target.offsetLeft}px, 0, 0)`;
-    if (isNew) {
-      void thumb.offsetWidth;
-      thumb.style.transition = '';
-    }
+    placeThumb(thumb, target, target?.classList.contains('focus') ?? false);
   }
 }
 

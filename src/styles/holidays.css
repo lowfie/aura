@@ -31,6 +31,7 @@
 
 /* Snow or petals on the upper edge of a tile or panel; its place matches COVER_ABOVE in cover.ts. */
 .holiday-cover {
+  z-index: 1; /* above the sheen of a tile, which would become a layer of its own on top of it */
   will-change: transform; /* always a layer: see tiles.css */
   position: absolute;
   top: -44px;
@@ -164,6 +165,7 @@
 .idle-flicker {
   animation: flicker 1.9s ease-in-out infinite alternate;
 }
+[data-motion='calm'] .figure-part,
 [data-motion='reduced'] .figure-part {
   animation: none;
 }

@@ -22,6 +22,13 @@ function tile(app: AppItem): HTMLElement {
   );
 }
 
+/** The colour that the app itself brings; without one the light is white. */
+export function glowOf(app: AppItem): string | null {
+  const icon = appIcon(app.key);
+  if (icon) return icon.glowColor;
+  return app.color && CSS.supports('color', app.color) ? app.color : null;
+}
+
 /** Puts a freshly loaded icon on the app's tiles without redrawing the rest. */
 export function refreshTileArt(app: AppItem): void {
   document.querySelectorAll(`${tileSelector(app.key)} .tile-art`).forEach((art) => art.replaceWith(tileArt(app)));
@@ -37,7 +44,7 @@ function tileArt(app: AppItem): HTMLElement {
     if (icon.isWide) art.classList.add('wide');
     else if (!icon.edgeColor) art.classList.add('loose');
   } else {
-    art.append(h('b', app.title.charAt(0).toUpperCase()));
+    art.append(h('b', app.title)); // the name, as large as it fits: one letter says nothing
   }
   if (tv.running.has(app.id)) art.append(h('i.tile-running'));
   return art;

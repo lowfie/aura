@@ -16,7 +16,8 @@
   padding: 6px;
   border: 1px solid var(--panel-border);
   border-radius: 38px;
-  background: rgba(var(--panel-rgb), calc(var(--panel-alpha) + 0.1));
+  background: var(--sheen), rgba(var(--panel-rgb), calc(var(--panel-alpha) + 0.06));
+  box-shadow: var(--edge);
 }
 
 .tab {
@@ -28,7 +29,6 @@
   padding: 0 30px;
   border-radius: 31px;
   color: var(--text-dimmed);
-  transition: color 320ms ease;
 }
 /* A little larger for the pointer: a small button is hard to hit from the sofa. */
 .tab::after {
@@ -52,16 +52,16 @@
  */
 .tab-thumb {
   position: absolute;
-  top: 6px;
+  top: 0;
   left: 0;
-  height: 62px;
   border-radius: 31px;
   background: var(--control-active);
+  box-shadow: var(--edge);
   opacity: 0;
   transition:
     transform 300ms var(--glide),
     width 300ms var(--glide),
-    background 320ms ease,
+    background 160ms ease,
     opacity 260ms ease;
 }
 .tab-thumb.on {

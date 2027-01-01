@@ -11,6 +11,7 @@ import { forecast, forecastTime } from './forecast';
 import { compass, pressureGauge, sunArc } from './gauges';
 import type { Forecast, ForecastDay } from './openMeteo';
 import { degrees } from './widget';
+import { isMoving } from '../../state/motion';
 
 const SHOWN_HOURS = 12;
 /** The window has grown most of the way by then. */
@@ -64,15 +65,15 @@ export function weatherPage(): HTMLElement | null {
 function bringIn(parts: Element[]): void {
   const next = () => {
     parts.shift()?.classList.add('in');
-    if (parts.length) setTimeout(next, settings.motion === 'full' ? PART_MS : 0);
+    if (parts.length) setTimeout(next, isMoving() ? PART_MS : 0);
   };
-  setTimeout(next, settings.motion === 'full' ? GLASS_MS : 0);
+  setTimeout(next, isMoving() ? GLASS_MS : 0);
 }
 
 /** From the widget to the window, or back. Only the glass changes its size: text would be distorted. */
 export function growFrom(page: HTMLElement, widget: HTMLElement | null, isClosing = false): void {
   const glass = page.querySelector('.weather-glass');
-  if (!glass || !widget || settings.motion !== 'full') return;
+  if (!glass || !widget || !isMoving()) return;
   const [from, to] = [widget.getBoundingClientRect(), glass.getBoundingClientRect()];
   const small = {
     opacity: 0,

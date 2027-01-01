@@ -1,5 +1,4 @@
 import type { Behaviour, Flow } from './scenes';
-import { sprite } from './sprites';
 
 export interface Point {
   x: number;
@@ -103,20 +102,3 @@ export const melting = (particle: Particle): Particle => ({
   life: particle.opacity * MELTING_SECONDS,
   fadeSeconds: MELTING_SECONDS,
 });
-
-export function clearCanvas(context: CanvasRenderingContext2D): void {
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-}
-
-export function drawParticles(context: CanvasRenderingContext2D, particles: Particle[], resolution: number): void {
-  for (const { drawing, x, y, size, opacity, angle } of particles) {
-    const { image } = sprite(drawing);
-    if (!image) continue;
-    const cos = Math.cos(angle) * resolution;
-    const sin = Math.sin(angle) * resolution;
-    context.setTransform(cos, sin, -sin, cos, x * resolution, y * resolution);
-    context.globalAlpha = opacity;
-    context.drawImage(image, -size / 2, -size / 2, size, size);
-  }
-}

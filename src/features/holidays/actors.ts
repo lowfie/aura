@@ -1,11 +1,12 @@
 /** Puts the figures of the current holiday on the screen and lets them play when they are clicked. */
 import { byId, h } from '../../core/dom';
 import { createSignal } from '../../core/signal';
-import { settings, type HolidayId } from '../../state/settings';
+import { type HolidayId } from '../../state/settings';
 import { currentHoliday } from './calendar';
 import type { Actor, Figure, Part, Spray } from './figures/figure';
 import { FIELD } from './ink';
 import { SCENES } from './scenes';
+import { isRich } from '../../state/motion';
 
 /** Particles that a figure throws, in window coordinates. The engine picks them up. */
 export const sprayed = createSignal<Spray & { x: number; y: number }>();
@@ -42,7 +43,7 @@ function figureElement(figure: Figure): HTMLElement {
   element.style.width = element.style.height = `${figure.size}px`;
   let isPlaying = false;
   element.addEventListener('click', () => {
-    if (isPlaying || settings.motion !== 'full') return;
+    if (isPlaying || !isRich()) return;
     isPlaying = true;
     void figure.play(createActor(element)).finally(() => {
       isPlaying = false;

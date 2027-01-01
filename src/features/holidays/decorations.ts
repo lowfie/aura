@@ -10,6 +10,7 @@ import { createGarland } from './garland';
 import { hat } from './hats';
 import type { Particle } from './particle';
 import { SCENES } from './scenes';
+import { isRich } from '../../state/motion';
 
 const AMOUNT = { small: 0.4, medium: 1, large: 1.8 } as const;
 /** Enough for a small picture. */
@@ -40,7 +41,7 @@ export function prepareHoliday(): void {
 /** Shows what the date and the settings ask for. Call it after every redraw of the screens. */
 export function applyHoliday(): void {
   const holiday = currentHoliday();
-  const key = [holiday, settings.holidayAmount, settings.motion].join('/');
+  const key = [holiday, settings.holidayAmount, isRich()].join('/');
   if (key === shownKey) {
     engine?.refresh();
     return;
@@ -55,7 +56,7 @@ export function applyHoliday(): void {
   front.append(hat(holiday));
 
   const scene = SCENES[holiday];
-  const isStill = settings.motion !== 'full';
+  const isStill = !isRich();
   const garland = scene.garland ? createGarland(scene.garland, { isStill }) : null;
   if (garland) back.append(garland.element);
   if (isStill) return;
@@ -73,9 +74,9 @@ export function holidayStill(): { particles: Particle[]; lights: string[]; hasSn
   if (!holiday) return null;
   const scene = SCENES[holiday];
   return {
-    particles: settings.motion === 'full' ? stillParticles(holiday) : [],
+    particles: isRich() ? stillParticles(holiday) : [],
     lights: scene.garland ?? [],
-    hasSnow: settings.motion === 'full' && scene.cover?.kind === 'snow',
+    hasSnow: isRich() && scene.cover?.kind === 'snow',
   };
 }
 

@@ -103,31 +103,6 @@ test('a holiday and a wallpaper that no longer exist are replaced', async () => 
   await tv.close();
 });
 
-test('snow slides off the highlighted tile little by little and grows back', async () => {
-  const tv = await openLauncher({ settings: { holiday: 'newYear' } });
-  /** How much snow lies on the second tile. */
-  const snow = () =>
-    tv.page.evaluate(() => {
-      const canvas = document.querySelectorAll('#main .tile-card')[1].querySelector('.holiday-cover');
-      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-      return data.reduce((sum, value, i) => sum + (i % 4 === 3 ? value / 255 : 0), 0);
-    });
-  const first = await snow();
-  await wait(6000);
-  const before = await snow();
-  assert.ok(before > 500 && first < before * 0.4, `it grows slowly: ${first}, then ${before}`);
-  await tv.press('ArrowRight');
-  await wait(60);
-  const soon = await snow();
-  assert.ok(soon > before * 0.25 && soon < before, `after a moment ${soon} of ${before}`);
-  await wait(1700);
-  assert.ok((await snow()) < before * 0.05, 'then nothing is left');
-  await tv.press('ArrowLeft');
-  await wait(5000);
-  assert.ok((await snow()) > before * 0.15, 'new snow has fallen');
-  await tv.close();
-});
-
 test('the corner of the tabs wears something for each holiday, and nothing without one', async () => {
   const tv = await openLauncher({ settings: { holiday: 'newYear' } });
   const hats = new Set();

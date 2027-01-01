@@ -48,12 +48,6 @@ body {
   bottom: calc(-1 * var(--spare-y, 0px));
   left: calc(-1 * var(--spare-x, 0px));
 }
-#live > .shade {
-  top: calc(-1 * var(--spare-y, 0px));
-  left: calc(-1 * var(--spare-x, 0px));
-  width: calc(100% + 2 * var(--spare-x, 0px));
-  height: calc(100% + 2 * var(--spare-y, 0px));
-}
 
 .icon {
   display: inline-flex;
@@ -77,7 +71,7 @@ body {
 
 .hint {
   color: var(--text-dimmed);
-  font-size: 26px;
+  font-size: 24px;
 }
 
 /* A translucent box on the wallpaper. */
@@ -86,6 +80,7 @@ body {
   border: 1px solid var(--panel-border);
   border-radius: var(--radius);
   background: var(--glass);
+  box-shadow: var(--edge);
   color: var(--text);
 }
 

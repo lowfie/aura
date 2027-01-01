@@ -41,10 +41,10 @@
   align-items: center;
   gap: 4px;
   min-width: 76px;
-  font-size: 24px;
+  font-size: 25px;
 }
 .weather-row .dimmed {
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .weather-facts {

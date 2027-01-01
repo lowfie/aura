@@ -14,7 +14,7 @@ export function replaceScroller(screen: HTMLElement, next: HTMLElement): void {
 }
 
 /** How far the content is scrolled, or will be when the movement ends. */
-const positionOf = (content: HTMLElement): number => -new DOMMatrix(content.style.transform).m42;
+export const positionOf = (content: HTMLElement): number => -new DOMMatrix(content.style.transform).m42;
 
 /** Scrolls so that the content at this height is at the top, as far as there is content. */
 export function scrollTo(content: HTMLElement, y: number, viewHeight = STAGE_HEIGHT): void {

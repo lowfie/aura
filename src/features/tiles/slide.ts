@@ -1,5 +1,5 @@
 import { focusKey } from '../../core/focus';
-import { settings } from '../../state/settings';
+import { isMoving } from '../../state/motion';
 
 const SLIDE = { duration: 320, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
 const FADE = { duration: 260 };
@@ -10,7 +10,7 @@ export function slideTiles(root: HTMLElement, redraw: () => void): void {
   // Offsets, unlike screen positions, are not disturbed by running animations.
   const before = new Map(tiles().map((tile) => [focusKey(tile), { x: tile.offsetLeft, y: tile.offsetTop }]));
   redraw();
-  if (settings.motion !== 'full') return;
+  if (!isMoving()) return;
   // First measure all, then animate: mixing the two would lay out the page again for every tile.
   const moves = tiles().map((tile) => {
     const old = before.get(focusKey(tile));

@@ -1,0 +1,25 @@
+/* See features/ambient.ts. The middle of each light is at the origin, from where it is moved to the tile. */
+#ambient {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.light {
+  position: absolute;
+  top: -270px;
+  left: -470px;
+  width: 940px;
+  height: 580px;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  will-change: opacity;
+}
+.light.on {
+  opacity: 0.72;
+}
+[data-theme='light'] ~ #ambient .light.on {
+  opacity: 0.6;
+}
+[data-motion='reduced'] .light {
+  transition: none;
+}

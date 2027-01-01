@@ -1,5 +1,4 @@
 /** Puts the parts together: state changes redraw the screens, timers and TV events refresh the state. */
-import { byId } from '../core/dom';
 import { focusMoved } from '../core/focus';
 import { checkSaved } from '../core/storage';
 import { tickClocks, updateClocks } from '../features/clock';
@@ -11,7 +10,6 @@ import { movingChanged, movingKey, stopMoving } from '../features/tiles/mover';
 import { slideTiles } from '../features/tiles/slide';
 import { refreshTileArt } from '../features/tiles/tile';
 import { applyWallpaper, rotateWallpaper, setCovered } from '../features/wallpaper/player';
-import { paintShade } from '../features/wallpaper/shade';
 import { forecastChanged, refreshForecast } from '../features/weather/forecast';
 import { appIconLoaded, loadAppIcons } from '../platform/appIcons';
 import { refreshTv, tv, tvChanged } from '../platform/homeChooser';
@@ -21,11 +19,13 @@ import { prepareSettings, renderSettings } from '../screens/settings';
 import { paneChanged } from '../screens/settings/controls';
 import { renderTopBar } from '../screens/topBar';
 import { initFavorites, layoutChanged } from '../state/layout';
+import { paceChanged } from '../state/motion';
 import { settings, settingsChanged } from '../state/settings';
 import { closeMenu } from '../ui/menu';
 import { hideToast } from '../ui/toast';
 import { coverScreen, isCovered, uncoverScreen } from './cover';
 import { applyThemes, drawScreens } from './drawing';
+import { updateLight } from './light';
 import { forgetPositions, goToStart, keepFocus, land } from './navigator';
 import { listenToPointer } from './pointer';
 import { listenToRemote } from './remote';
@@ -98,7 +98,6 @@ function whenQuiet(steps: (() => void)[]): void {
   }, PAINTING_MS + 100);
 }
 
-const shade = byId('live').querySelector<HTMLCanvasElement>('.shade')!;
 let shownHoliday = currentHoliday();
 
 /** Draws everything from the current state. Only what differs is touched, so it can run on any change. */
@@ -107,7 +106,6 @@ function render(): void {
   if (document.documentElement.lang !== settings.lang) document.documentElement.lang = settings.lang;
   applyThemes();
   shownHoliday = currentHoliday();
-  paintShade(shade);
   void applyWallpaper();
   keepFocus(() => {
     renderTopBar(currentScreen());
@@ -115,6 +113,7 @@ function render(): void {
     if (currentScreen() === 'settings' && !isTyping()) renderSettings();
   });
   applyHoliday(); // looks at the screens, so it comes last
+  updateLight();
 }
 
 let isRenderRequested = false;
@@ -137,6 +136,7 @@ function connectState(): void {
     render();
     void refreshForecast(); // the city or units may be different
   });
+  paceChanged.on(render);
   layoutChanged.on(() => slideTiles(screenElement(), render));
   movingChanged.on(() => {
     if (!movingKey()) hideToast(); // the hint about moving
@@ -156,7 +156,10 @@ function connectState(): void {
     requestRender();
     void loadAppIcons(tv.apps).then(() => tv.ready && announceFirstPicture());
   });
-  appIconLoaded.on((key) => tv.apps.filter((app) => app.key === key).forEach(refreshTileArt));
+  appIconLoaded.on((key) => {
+    tv.apps.filter((app) => app.key === key).forEach(refreshTileArt);
+    updateLight();
+  });
 }
 
 /** Shows the launcher, at the start and on every return. */

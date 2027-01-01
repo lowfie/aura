@@ -1,4 +1,5 @@
 import { settings, type ClockFont } from '../state/settings';
+import { motion } from '../state/motion';
 
 interface FontInfo {
   family: string;
@@ -51,7 +52,7 @@ export function applyTheme(root: HTMLElement): void {
   Object.assign(root.dataset, {
     theme: settings.theme,
     opacity: settings.opacity,
-    motion: settings.motion,
+    motion: motion(),
     corners: settings.corners,
     labels: settings.labels,
     dim: settings.dim,

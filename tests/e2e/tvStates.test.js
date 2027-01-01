@@ -89,7 +89,7 @@ test('icons that fail at first come later', async () => {
   await tv.click('tab:apps');
   const picture = '#apps [data-focus="okko_new"] img';
   await wait(1000);
-  assert.equal(await tv.count('#apps [data-focus="okko_new"] .tile-art b'), 1);
+  assert.equal(await tv.text('#apps [data-focus="okko_new"] .tile-art b'), 'Okko', 'the name until then');
   assert.equal(await tv.count(picture), 0);
   await wait(4500);
   assert.equal(await tv.count(picture), 1);

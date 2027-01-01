@@ -1,26 +1,32 @@
 /** Shows the chosen wallpaper behind the screens. */
+import { focusMoved } from '../../core/focus';
 import { byId, h } from '../../core/dom';
 import { pixelDensity } from '../../core/screen';
 import { load, save } from '../../core/storage';
 import { changeSettings, settings } from '../../state/settings';
 import { currentWallpaper, GRADIENTS, LIVE, PHOTOS, type Wallpaper } from './catalog';
+import { startFlow, type Flow } from './flow';
+import { drawShade, shaded, shadeKey } from './shade';
+import { isRich } from '../../state/motion';
 
 const FADE_MS = 900;
-const CLOUD_SIZE = 96;
 const host = byId('wallpaper');
 let shownKey = '';
+let isCovered = false;
+let flowing: Flow | null = null;
 
-/** The wallpaper as an element, with the loaded picture if it has one. */
-function wallpaperElement(wallpaper: Wallpaper, picture: HTMLImageElement | null): HTMLElement {
+/** The wallpaper as an element, with the loaded picture if it has one. One opaque picture, whatever it shows. */
+function wallpaperElement({ background, flow }: Wallpaper, picture: HTMLImageElement | null): HTMLElement {
   const element = h('div.wallpaper');
-  const { background, flow } = wallpaper;
-  if (flow && settings.motion === 'full') {
-    element.style.background = flow.base;
-    element.append(...flow.clouds.map(cloudElement));
+  flowing = null;
+  if (flow && isRich()) {
+    flowing = startFlow(flow.base, flow.clouds);
+    flowing.setPaused(isCovered);
+    element.append(flowing.element);
   } else if (picture) {
     element.append(photoElement(picture));
   } else {
-    element.style.background = background;
+    element.style.background = shaded(background);
   }
   return element;
 }
@@ -34,29 +40,17 @@ function photoElement(picture: HTMLImageElement): HTMLElement {
   const share = Math.min(1, pixelDensity());
   canvas.width = Math.round(picture.naturalWidth * share);
   canvas.height = Math.round(picture.naturalHeight * share);
-  canvas.getContext('2d', { alpha: false })?.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext('2d', { alpha: false });
+  if (!context) return canvas;
+  context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  drawShade(context, canvas.width, canvas.height);
   return canvas;
-}
-
-/** A tiny picture that CSS stretches: soft spots look the same, and the TV keeps 0.1 MB instead of 45. */
-function cloudElement(color: string): HTMLElement {
-  const cloud = h('canvas.cloud') as HTMLCanvasElement;
-  cloud.width = cloud.height = CLOUD_SIZE;
-  const context = cloud.getContext('2d');
-  if (!context) return cloud;
-  const middle = CLOUD_SIZE / 2;
-  const paint = context.createRadialGradient(middle, middle, 0, middle, middle, middle);
-  paint.addColorStop(0, color);
-  paint.addColorStop(1, `${color}00`);
-  context.fillStyle = paint;
-  context.fillRect(0, 0, CLOUD_SIZE, CLOUD_SIZE);
-  return cloud;
 }
 
 /** Cross-fades to the chosen wallpaper. Does nothing when it is already shown. */
 export async function applyWallpaper(): Promise<void> {
   const wallpaper = currentWallpaper();
-  const key = `${wallpaper.id}/${settings.motion}`;
+  const key = [wallpaper.id, wallpaper.flow && isRich(), shadeKey()].join('/');
   if (shownKey === key) return;
   shownKey = key;
   const picture = await preload(wallpaper);
@@ -88,7 +82,12 @@ async function preload({ imageUrl }: Wallpaper): Promise<HTMLImageElement | null
 }
 
 /** Tells whether an app covers the launcher. The gradients then stand still and leave the TV its power. */
-export const setCovered = (isCovered: boolean): void => void host.classList.toggle('covered', isCovered);
+export function setCovered(next: boolean): void {
+  isCovered = next;
+  flowing?.setPaused(next);
+}
+
+focusMoved.on(() => flowing?.rest());
 
 // ---- automatic change ----
 

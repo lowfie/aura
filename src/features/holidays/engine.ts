@@ -1,18 +1,9 @@
 /** Moves the particles and lets them meet the interface and the pointer. */
 import { currentStage, pixelDensity, STAGE_HEIGHT as HEIGHT, STAGE_WIDTH as WIDTH } from '../../core/screen';
 import type { Garland } from './garland';
-import {
-  clearCanvas,
-  drawParticles,
-  flowParticle,
-  loose,
-  melting,
-  pick,
-  random,
-  type Particle,
-  type Point,
-} from './particle';
+import { flowParticle, loose, melting, pick, random, type Particle, type Point } from './particle';
 import type { Spray } from './figures/figure';
+import { createPainter, type Painter } from './painter';
 import { PICTURES } from './pictures';
 import type { Flow, Scene } from './scenes';
 import { sprite } from './sprites';
@@ -88,8 +79,8 @@ export function startEngine(
   amount: number,
   garland: Garland | null,
 ): HolidayEngine {
-  const backContext = back.getContext('2d');
-  const frontContext = front.getContext('2d');
+  const backPainter = createPainter(back);
+  const frontPainter = createPainter(front);
   let resolution = scene.isSoft ? LOW_RESOLUTION : FULL_RESOLUTION;
   /** How many steps lighter the scene is. */
   let lightness = 0;
@@ -168,9 +159,9 @@ export function startEngine(
       growNext(now);
     }
 
-    if (backContext) drawBack(backContext);
+    isBackEmpty = draw(backPainter, behind, isBackEmpty);
     if (!isMoving || (isTurn && isGlowTurn)) garland?.drawGlow(now);
-    if (frontContext) drawFront(frontContext);
+    isFrontEmpty = draw(frontPainter, flying.length ? [...inFront, ...flying] : inFront, isFrontEmpty);
   }
 
   function growNext(now: number): void {
@@ -182,20 +173,11 @@ export function startEngine(
     drawCover(surface);
   }
 
-  function drawBack(context: CanvasRenderingContext2D): void {
-    if (!behind.length && isBackEmpty) return;
-    isBackEmpty = !behind.length;
-    clearCanvas(context);
-    drawParticles(context, behind, resolution);
-  }
-
-  function drawFront(context: CanvasRenderingContext2D): void {
-    const isEmpty = !inFront.length && !flying.length;
-    if (isEmpty && isFrontEmpty) return;
-    isFrontEmpty = isEmpty;
-    clearCanvas(context);
-    drawParticles(context, inFront, resolution);
-    drawParticles(context, flying, resolution);
+  /** Returns whether the canvas is empty now: then it can be left alone until something comes. */
+  function draw(painter: Painter, particles: Particle[], wasEmpty: boolean): boolean {
+    const isEmpty = !particles.length;
+    if (!isEmpty || !wasEmpty) painter.paint(particles, resolution);
+    return isEmpty;
   }
 
   function throwOff(particles: Particle[], { box }: Surface): void {
@@ -328,6 +310,8 @@ export function startEngine(
     },
     stop() {
       cancelAnimationFrame(request);
+      backPainter.dispose?.();
+      frontPainter.dispose?.();
       surfaces.forEach(({ canvas }) => canvas?.remove());
     },
   };

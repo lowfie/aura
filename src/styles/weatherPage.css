@@ -21,7 +21,8 @@
 .weather-glass {
   border: 1px solid var(--panel-border);
   border-radius: calc(var(--radius) + 20px);
-  background: var(--glass);
+  background: rgba(var(--panel-rgb), var(--panel-alpha)); /* no sheen: see theme.css */
+  box-shadow: var(--edge);
   opacity: 0;
   transform-origin: 0 0;
   will-change: transform, opacity;
@@ -65,6 +66,7 @@
 #menu:not(.on) .weather-page .in {
   opacity: 0;
 }
+[data-motion='calm'] .weather-page *,
 [data-motion='reduced'] .weather-page * {
   animation: none;
   transition: none;
@@ -123,7 +125,7 @@
 .weather-buttons span {
   margin-right: auto;
   font-size: 22px;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .weather-button {
   height: 54px;
@@ -147,20 +149,20 @@
 .weather-card {
   display: flex;
   flex-direction: column;
-  padding: 14px 20px;
+  padding: 12px 18px;
   border-radius: var(--radius);
   background: var(--control);
 }
 .weather-card h4 {
-  margin-bottom: 6px;
-  font-size: 18px;
+  margin-bottom: 4px;
+  font-size: 22px;
   font-weight: 500;
   opacity: 0.66;
 }
 .weather-card p {
   margin-top: auto;
-  font-size: 19px;
-  line-height: 1.25;
+  font-size: 22px;
+  line-height: 1.2;
 }
 .weather-value {
   font-size: 40px;
@@ -182,7 +184,7 @@
   flex-direction: column;
   align-items: center;
   min-width: 60px;
-  font-size: 21px;
+  font-size: 24px;
 }
 .weather-hours .icon {
   width: 40px;
@@ -190,13 +192,13 @@
   margin-top: 4px;
 }
 .weather-hours b {
-  font-size: 25px;
+  font-size: 26px;
   font-weight: 500;
 }
 .weather-page small {
   height: 24px;
   color: var(--rain);
-  font-size: 18px;
+  font-size: 21px;
   font-weight: 600;
   line-height: 24px;
 }
@@ -204,11 +206,11 @@
 /* Ten days */
 .weather-day {
   display: grid;
-  grid-template-columns: 108px 40px 56px 54px 1fr 54px;
+  grid-template-columns: 118px 40px 62px 58px 1fr 58px;
   align-items: center;
   height: 50px;
   border-top: 1px solid var(--control);
-  font-size: 23px;
+  font-size: 25px;
 }
 .weather-day .icon {
   width: 34px;
@@ -317,7 +319,7 @@
 .compass [class^='side-'] {
   position: absolute;
   inset: 21px;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 20px;
   text-align: center;

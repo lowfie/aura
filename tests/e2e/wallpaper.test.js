@@ -2,28 +2,36 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openLauncher, wait } from './browser.js';
 
-test('drawn live wallpapers move', async () => {
+/** The colours of the live wallpaper in some places. */
+const colorsOf = (tv) =>
+  tv.page.evaluate(() => {
+    const canvas = document.querySelector('#wallpaper .flow');
+    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    return [...Array(40).keys()].map((i) => [...data.slice(i * 5600, i * 5600 + 3)]);
+  });
+const difference = (a, b) => Math.max(...a.flat().map((value, i) => Math.abs(value - b.flat()[i])));
+
+test('live wallpapers move', async () => {
   const tv = await openLauncher({ settings: { wallpaper: 'f-aurora' } });
-  const position = () =>
-    tv.page.evaluate(() => [...document.querySelectorAll('#wallpaper .cloud')].map((c) => c.getBoundingClientRect().x));
-  const start = await position();
+  const start = await colorsOf(tv);
   await wait(2000);
-  const end = await position();
-  assert.equal(start.length, 4);
-  start.forEach((x, i) => assert.ok(Math.abs(end[i] - x) > 30, `cloud ${i} moved ${end[i] - x}px`));
+  assert.ok(difference(start, await colorsOf(tv)) > 15);
   await tv.close();
 });
 
 test('live wallpapers are three gradients; they rest while an app is open', async () => {
   const tv = await openLauncher({ settings: { wallpaper: 'f-sunset' } });
-  const state = () =>
-    tv.page.evaluate(() => getComputedStyle(document.querySelector('#wallpaper .cloud')).animationPlayState);
-  assert.equal(await state(), 'running');
+  const isMoving = async () => {
+    const start = await colorsOf(tv);
+    await wait(400);
+    return difference(start, await colorsOf(tv)) > 0;
+  };
+  assert.equal(await isMoving(), true);
   await tv.press('Enter');
   await wait(500);
-  assert.equal(await state(), 'paused');
+  assert.equal(await isMoving(), false);
   await wait(1500);
-  assert.equal(await state(), 'running');
+  assert.equal(await isMoving(), true);
   await tv.click('tab:settings');
   await tv.click('category:catWall');
   assert.equal(await tv.count('#settings [data-focus^="wallpaper:f-"]'), 3);

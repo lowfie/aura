@@ -7,6 +7,8 @@ export interface AppIcon {
   url: string;
   /** The colour of the icon's edges when they are even, so that a tile can continue it. */
   edgeColor: string | null;
+  /** The most vivid colour of the icon, for the light around it; null when it is grey. */
+  glowColor: string | null;
   isWide: boolean;
 }
 
@@ -122,7 +124,7 @@ async function store(key: string, dataUrl: string): Promise<boolean> {
   if (old) URL.revokeObjectURL(old.url);
   icons.set(key, {
     url: shortUrl(dataUrl),
-    edgeColor: readEdgeColor(image),
+    ...readColors(image),
     isWide: image.naturalWidth > image.naturalHeight * 1.45,
   });
   appIconLoaded.emit(key);
@@ -138,18 +140,24 @@ function shortUrl(dataUrl: string): string {
   return URL.createObjectURL(new Blob([bytes], { type }));
 }
 
-/** Samples points along the four edges. Returns null when they differ or are transparent. */
-function readEdgeColor(image: HTMLImageElement): string | null {
-  const size = 24;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) return null;
-  context.drawImage(image, 0, 0, size, size);
-  const { data } = context.getImageData(0, 0, size, size);
+const SAMPLE = 24;
 
+function readColors(image: HTMLImageElement): Pick<AppIcon, 'edgeColor' | 'glowColor'> {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SAMPLE;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return { edgeColor: null, glowColor: null };
+  context.drawImage(image, 0, 0, SAMPLE, SAMPLE);
+  const { data } = context.getImageData(0, 0, SAMPLE, SAMPLE);
+  return { edgeColor: edgeColorOf(data), glowColor: vividColorOf(data) };
+}
+
+const toColor = (channels: number[]): string => `rgb(${channels.map(Math.round).join(', ')})`;
+
+/** Samples points along the four edges. Returns null when they differ or are transparent. */
+function edgeColorOf(data: Uint8ClampedArray): string | null {
   const near = 1;
-  const far = size - 2;
+  const far = SAMPLE - 2;
   const samples = [8, 12, 16]
     .flatMap((k) => [
       [k, near],
@@ -157,10 +165,26 @@ function readEdgeColor(image: HTMLImageElement): string | null {
       [near, k],
       [far, k],
     ])
-    .map(([x, y]) => data.subarray((y * size + x) * 4, (y * size + x) * 4 + 4));
+    .map(([x, y]) => data.subarray((y * SAMPLE + x) * 4, (y * SAMPLE + x) * 4 + 4));
   const average = [0, 1, 2].map((channel) => samples.reduce((sum, rgba) => sum + rgba[channel], 0) / samples.length);
   const isEven = samples.every(
     (rgba) => rgba[3] > 235 && average.every((value, channel) => Math.abs(rgba[channel] - value) < 26),
   );
-  return isEven ? `rgb(${average.map(Math.round).join(', ')})` : null;
+  return isEven ? toColor(average) : null;
+}
+
+/** Below this share of vivid points the icon counts as grey. */
+const MIN_VIVID = 0.012;
+
+/** An average in which a point counts the more, the more colourful it is: a red logo on white gives red. */
+function vividColorOf(data: Uint8ClampedArray): string | null {
+  const sum = [0, 0, 0];
+  let total = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const point = [data[i], data[i + 1], data[i + 2]];
+    const strength = ((Math.max(...point) - Math.min(...point)) / 255) ** 2 * (data[i + 3] / 255);
+    point.forEach((value, channel) => (sum[channel] += value * strength));
+    total += strength;
+  }
+  return total / (SAMPLE * SAMPLE) < MIN_VIVID ? null : toColor(sum.map((value) => value / total));
 }

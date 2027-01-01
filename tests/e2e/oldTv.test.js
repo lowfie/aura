@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { openLauncher, wait } from './browser.js';
 
 const ASSETS = new URL('../../dist/assets/', import.meta.url);
@@ -82,6 +83,13 @@ const places = (tv, selector) =>
     selector,
   );
 
+/** On a busy computer one of the two may need longer to get there. */
+async function assertSamePlaces(old, fresh, selector, name) {
+  const isSame = async () => isDeepStrictEqual(await places(old, selector), await places(fresh, selector));
+  for (let i = 0; i < 10 && !(await isSame()); i++) await wait(250);
+  assert.deepEqual(await places(old, selector), await places(fresh, selector), name);
+}
+
 const LOOKS = [
   { devices: 'cards', weatherStyle: 'full', columns: 6, corners: 'small' },
   { devices: 'list', weatherStyle: 'details', columns: 7, corners: 'large' },
@@ -95,8 +103,7 @@ LOOKS.forEach((look, i) =>
     const [fresh, old] = await Promise.all([openLauncher({ settings }), openOld(settings)]);
     assert.equal(await old.count('.no-flex-gap'), 1);
     assert.equal(await fresh.count('.no-flex-gap'), 0);
-    const compare = async (selector, name) =>
-      assert.deepEqual(await places(old, selector), await places(fresh, selector), name);
+    const compare = (selector, name) => assertSamePlaces(old, fresh, selector, name);
     const both = async (key) => {
       await Promise.all([old.click(key), fresh.click(key)]);
       await wait(700);
@@ -122,7 +129,7 @@ test('notices and menus look the same too', async () => {
   const settings = { motion: 'reduced' };
   const query = '?hcmock=not-home';
   const [fresh, old] = await Promise.all([openLauncher({ settings, query }), openOld(settings, query)]);
-  const compare = async (selector) => assert.deepEqual(await places(old, selector), await places(fresh, selector));
+  const compare = (selector) => assertSamePlaces(old, fresh, selector, selector);
   await compare('#main');
   await Promise.all([old.hold('Enter'), fresh.hold('Enter')]);
   await wait(700);
@@ -134,14 +141,14 @@ test('notices and menus look the same too', async () => {
 test('starts calm on an old TV, and animations can be switched on', async () => {
   const tv = await openOld({ holiday: 'newYear' });
   assert.equal(await tv.page.evaluate(() => typeof [].flat + typeof [].flatMap), 'undefinedfunction');
-  assert.equal(await tv.page.evaluate(() => document.querySelector('#live').dataset.motion), 'reduced');
+  assert.equal(await tv.page.evaluate(() => document.querySelector('#live').dataset.motion), 'calm');
   assert.equal(await tv.focusedKey(), 'youtube_default');
 
   await tv.click('tab:settings');
-  await tv.click('motion:full');
+  await tv.click('motion:rich');
   await tv.click('tab:main');
   await wait(1500);
-  assert.equal(await tv.page.evaluate(() => document.querySelector('#live').dataset.motion), 'full');
+  assert.equal(await tv.page.evaluate(() => document.querySelector('#live').dataset.motion), 'rich');
   await tv.click('weather');
   await wait(1200);
   assert.equal(await tv.count('.weather-card.in'), 10);

@@ -49,7 +49,7 @@
   margin-top: 18px;
 }
 .no-flex-gap .style-cards .device > * + * {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
 }
 .no-flex-gap .style-cards .device > .status-dot {
   margin: 0;

@@ -90,11 +90,9 @@ header {
   border: 1px solid var(--panel-border);
   border-radius: 36px;
   background: var(--glass);
+  box-shadow: var(--edge);
   color: var(--text);
-  transition:
-    transform var(--speed) var(--ease),
-    background var(--speed),
-    color var(--speed);
+  transition: transform var(--speed) var(--ease);
 }
 .pill.focus {
   background: var(--focus);
@@ -109,8 +107,9 @@ header {
   margin: 24px -34px 0;
   padding: 33px;
   border: 1px solid var(--panel-border);
-  border-radius: calc(var(--radius) + 20px);
-  background: rgba(var(--panel-rgb), var(--panel-alpha));
+  border-radius: calc(var(--radius) + 18px);
+  background: var(--glass);
+  box-shadow: var(--edge);
 }
 .dock .hint {
   line-height: 80px;

@@ -32,6 +32,7 @@ import type { Pane } from '../screens/settings/panes/pane';
 import { markActiveTab, screenOfTab, tabKey, topBar } from '../screens/topBar';
 import { isMenuOpen } from '../ui/menu';
 import { drawStaleScreens } from './drawing';
+import { watchSlide } from './pace';
 
 /** A little longer than the slide in screens.css. */
 const SLIDE_MS = 360;
@@ -79,6 +80,7 @@ export function goTo(screen: Screen, { stayOnTab = false, category }: GoOptions 
   // Coming back from an app the TV also reports Home: nothing may be touched then that is in place already.
   if (screen !== currentScreen()) {
     showScreen(screen);
+    watchSlide();
     markActiveTab(screen);
   }
   land(stayOnTab ? tabKey(screen) : undefined);

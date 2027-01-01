@@ -23,9 +23,10 @@
 }
 
 /*
- * The part that grows. Its shadow and outline fade in as one layer, which costs no repaint.
- * Both are layers all the time: if they became layers only while moving, the TV would sort the
- * whole screen into new layers and paint it again at every step.
+ * The part that grows: one layer for each tile, with its shadow and outline painted into it. They used to be
+ * layers too, and so did the names. But what a TV has to do for a frame grows with the number of layers,
+ * even of those that are out of view. The cards are layers all the time: if they became layers only while
+ * moving, the TV would sort the whole screen into new layers and paint it again at every step.
  */
 .tile-card {
   position: relative;
@@ -33,23 +34,30 @@
   transition: transform var(--speed) var(--ease);
   will-change: transform, opacity; /* opacity for entrance.ts */
 }
-.tile-card::before {
+/* The outline is there at once: an answer to the press. The coloured light around it is features/ambient.ts. */
+.tile.focus .tile-card::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    0 26px 48px rgba(0, 0, 0, 0.55),
+    0 16px 30px rgba(0, 0, 0, 0.42),
     0 0 0 4px var(--accent);
   content: '';
-  opacity: 0;
-  transition: opacity 260ms ease;
-  will-change: opacity;
+}
+/* Depth: light from above on the edge and the upper part. Small, because gradients are slow to paint: see --sheen. */
+.tile-card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0)) 0 0 / 100% 45% no-repeat;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  content: '';
+  pointer-events: none;
 }
 .tile.focus .tile-card {
   transform: scale(1.09);
-}
-.tile.focus .tile-card::before {
-  opacity: 1;
 }
 
 .tile-art {
@@ -60,7 +68,7 @@
   height: calc(var(--tile-width) * 0.6);
   overflow: hidden;
   border-radius: var(--radius);
-  background: linear-gradient(150deg, #4a5163, #272b36);
+  background: linear-gradient(150deg, #56607a, #272c3c);
   color: #fff;
 }
 .tile-art img {
@@ -76,10 +84,17 @@
   height: 100%;
   object-fit: cover;
 }
+/* The name stands in for an icon that is not there, or not yet. */
 .tile-art b {
-  font-size: 72px;
-  font-weight: 600;
-  opacity: 0.85;
+  max-height: 100%;
+  padding: 0 18px;
+  overflow: hidden;
+  font-size: calc(var(--tile-width) * 0.115);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-align: center;
+  word-break: break-word;
 }
 
 /* A glint runs over the highlighted tile. */
@@ -94,6 +109,7 @@
   transform: translateX(100%);
   transition: transform 700ms ease 80ms;
 }
+[data-motion='calm'] .tile-art::after,
 [data-motion='reduced'] .tile-art::after {
   display: none;
 }
@@ -110,30 +126,32 @@
 }
 
 .tile-name {
+  position: relative; /* above the light of the card */
   height: 32px;
-  margin-top: 16px;
+  margin-top: 18px;
   overflow: hidden;
-  font-size: 23px;
+  font-size: 24px;
   line-height: 32px;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: 0.84;
-  will-change: transform, opacity;
-  transition:
-    opacity 260ms ease,
-    transform var(--speed) var(--ease);
+  color: var(--text-dimmed);
 }
 .apps-screen:not([data-theme='light']) .tile-name {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
-[data-labels='onFocus'] .tile-name {
-  opacity: 0;
+[data-labels='onFocus'] .tile:not(.focus) .tile-name,
+.entering .tile-name {
+  color: transparent;
+  text-shadow: none;
+}
+/* Only once, after the tiles have come in. With every move it would be painted on each frame. */
+.entered .tile-name {
+  transition: color 240ms ease;
 }
 .tile.focus .tile-name {
+  color: var(--text);
   font-weight: 600;
-  opacity: 1;
-  transform: translateY(8px);
 }
 
 .tile.focus.pressed .tile-card {
