@@ -19,3 +19,4 @@
 
 Дальше работает `.github/workflows/release.yml`: проверяет код, собирает пакет, создаёт релиз и обновляет `apps.json` в
 ветке `homebrew`. Его читает Homebrew Channel, и на телевизоре появляется обновление. Ветку `homebrew` руками не меняйте.
+Описание с картинками для Homebrew Channel: `docs/homebrew.html`.

@@ -32,12 +32,12 @@ jobs:
         run: gh release create "$GITHUB_REF_NAME" release/*.ipk release/manifest.json --generate-notes --verify-tag
       - name: Update the list for Homebrew Channel
         run: |
-          cp release/apps.json "$RUNNER_TEMP/apps.json"
+          cp release/apps.json release/description.html "$RUNNER_TEMP/"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout --orphan homebrew
           git rm -rf --quiet .
-          cp "$RUNNER_TEMP/apps.json" apps.json
-          git add apps.json
+          cp "$RUNNER_TEMP/apps.json" "$RUNNER_TEMP/description.html" .
+          git add apps.json description.html
           git commit --quiet -m "$GITHUB_REF_NAME"
           git push --force origin homebrew
