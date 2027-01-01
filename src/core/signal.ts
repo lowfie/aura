@@ -1,6 +1,6 @@
 type Listener<T> = (value: T) => void;
 
-export interface Signal<T = void> {
+interface Signal<T = void> {
   on(listener: Listener<T>): void;
   emit(value: T): void;
 }

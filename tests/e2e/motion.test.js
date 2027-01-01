@@ -13,7 +13,7 @@ const makeSlow = (tv) =>
 
 async function slide(tv, times) {
   for (let i = 0; i < times; i++) {
-    await tv.click(i % 2 ? 'tab:main' : 'tab:apps');
+    await tv.click((await tv.screen()) === 'main' ? 'tab:apps' : 'tab:main');
     await wait(600);
   }
 }
@@ -32,7 +32,8 @@ test('a TV that cannot keep up gets calmer by itself', async () => {
   await slide(tv, 2);
   assert.equal(await motionOf(tv), 'rich');
   await makeSlow(tv);
-  await slide(tv, 4);
+  // On a busy computer even the slides before were slow, and then it takes fewer of these.
+  for (let i = 0; i < 4 && (await motionOf(tv)) === 'rich'; i++) await slide(tv, 1);
   assert.equal(await motionOf(tv), 'calm');
   assert.equal(await tv.count('.holiday-particles'), 0);
   assert.ok((await tv.count('.garland')) > 0, 'the decorations that stand still stay');
@@ -100,5 +101,33 @@ test('the highlight of the categories glides to the chosen one', async () => {
   await tv.press('ArrowDown', 'ArrowDown');
   await wait(700);
   assert.ok((await gap()) < 2);
+  await tv.close();
+});
+
+test('what holds much text does not grow under the highlight, and no whole screen or pane fades', async () => {
+  const tv = await openLauncher();
+  const styleOf = (selector, name) =>
+    tv.page.evaluate((s, n) => getComputedStyle(document.querySelector(s))[n], selector, name);
+  await tv.click('weather');
+  await wait(700);
+  assert.equal(await styleOf('#main', 'opacity'), '0');
+  assert.doesNotMatch(await styleOf('#main', 'transitionProperty'), /opacity/);
+  await tv.press('Escape');
+  assert.equal(await tv.focusedKey(), 'weather');
+  await wait(400);
+  assert.equal(await styleOf('.weather.focus', 'transform'), 'none');
+
+  await tv.click('tab:settings');
+  await tv.click('category:catWeather');
+  const fades = await tv.page.evaluate(() =>
+    document
+      .querySelector('.pane-body')
+      .getAnimations()
+      .some((animation) => animation.effect.getKeyframes().some((frame) => frame.opacity !== undefined)),
+  );
+  assert.equal(fades, false);
+  await tv.press('ArrowRight');
+  await wait(400);
+  assert.equal(await styleOf('#settings .line.focus', 'transform'), 'none');
   await tv.close();
 });

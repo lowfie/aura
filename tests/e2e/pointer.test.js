@@ -48,6 +48,22 @@ test('a long press opens the menu of the app', async () => {
   await tv.press('Escape');
 });
 
+test('the right button opens the menu of what is under the pointer, wherever the keys have been', async () => {
+  const [first] = await favorites();
+  const { x, y } = await center(first);
+  await tv.page.mouse.move(x, y);
+  await tv.press('ArrowRight');
+  assert.notEqual(await tv.focusedKey(), first);
+  await tv.page.mouse.click(x, y, { button: 'right' });
+  await wait(300);
+  const title = await tv.page.evaluate(
+    (key) => document.querySelector(`#main [data-focus="${key}"]`).textContent,
+    first,
+  );
+  assert.ok((await tv.text('#menu')).includes(title.trim()), `the menu is not of ${title}`);
+  await tv.press('Escape');
+});
+
 test('a click launches the app', async () => {
   const { x, y } = await center('kinopoisk_default');
   await tv.page.mouse.click(x, y);
@@ -63,7 +79,6 @@ const middleOf = (key) =>
 const scrollOf = (selector) => tv.page.evaluate((s) => document.querySelector(s).style.transform, selector);
 
 test('the page keeps still under the pointer; the wheel scrolls it', async () => {
-  await tv.page.keyboard.press('Escape');
   await tv.click('tab:apps');
   await wait(600);
   const start = await scrollOf('#apps .scroller');

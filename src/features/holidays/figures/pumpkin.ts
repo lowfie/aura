@@ -1,6 +1,7 @@
+import { wait } from '../../../core/async';
 import { blob, drawing, shape, stroke } from '../ink';
 import { PICTURES } from '../pictures';
-import { act, wait, type Figure } from './figure';
+import { act, type Figure } from './figure';
 
 const PEEL = { fill: '#ff9d3c', shade: '#e0651a', line: '#7d300a' };
 const STEM = { fill: '#7fb05a', shade: '#4f8038', line: '#2a4a1c' };

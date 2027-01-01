@@ -2,6 +2,7 @@
 import { byId } from '../core/dom';
 import { applyHoliday } from '../features/holidays/decorations';
 import { applyScreenTheme, applyTheme } from '../features/theme';
+import { markRunningTiles } from '../features/tiles/tile';
 import { renderAppsScreen } from '../screens/appsScreen';
 import { renderMainScreen } from '../screens/mainScreen';
 import { currentScreen, screenElement } from '../screens/screens';
@@ -36,4 +37,5 @@ function drawNow(): void {
   applyScreenTheme(screenElement('apps'));
   renderMainScreen();
   renderAppsScreen();
+  markRunningTiles();
 }

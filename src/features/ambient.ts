@@ -2,16 +2,14 @@
  * A soft light behind the highlighted tile, in the colour of its app. Two tiny canvases that CSS stretches take
  * turns: one fades out where the highlight was, the other fades in where it is. Nothing large is painted.
  */
-import { byId, h } from '../core/dom';
+import { byId, canvasOf } from '../core/dom';
 
 const SIZE = 64;
 /** While an arrow is held down the light waits: it would only flicker. */
 const SETTLE_MS = 90;
 
-const host = byId('ambient');
-const lights = [0, 1].map(() => h('canvas.light') as HTMLCanvasElement);
-host.append(...lights);
-for (const light of lights) light.width = light.height = SIZE;
+const lights = [0, 1].map(() => canvasOf(SIZE, SIZE, 'light'));
+byId('ambient').append(...lights);
 
 let shown = 0;
 let shownKey = '';

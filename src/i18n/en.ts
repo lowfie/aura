@@ -24,6 +24,8 @@ export const en: Record<keyof typeof ru, string> = {
   hide: 'Hide',
   hidden: 'Hidden. You can bring it back in settings',
   closeApp: 'Close app',
+  runningApps: 'Running apps',
+  closeAll: 'Close all',
   closed: 'App closed',
   uninstall: 'Uninstall from TV…',
   moveHint: 'Arrows to move · OK when done · Back to cancel',

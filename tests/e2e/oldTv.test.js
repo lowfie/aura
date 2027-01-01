@@ -79,7 +79,10 @@ const places = (tv, selector) =>
     (root) =>
       Array.from(document.querySelectorAll(`${root} *`))
         .filter((element) => element instanceof HTMLElement && !element.matches('.tiles, .chips, .group'))
-        .map((e) => `${e.tagName}.${e.className} ${e.offsetLeft} ${e.offsetTop} ${e.offsetWidth} ${e.offsetHeight}`),
+        .map(
+          (e) =>
+            `${e.tagName}.${[...e.classList].sort().join(' ')} ${e.offsetLeft} ${e.offsetTop} ${e.offsetWidth} ${e.offsetHeight}`,
+        ),
     selector,
   );
 
@@ -108,6 +111,12 @@ LOOKS.forEach((look, i) =>
       await Promise.all([old.click(key), fresh.click(key)]);
       await wait(700);
     };
+
+    await Promise.all([old.press('Escape'), fresh.press('Escape')]);
+    assert.ok((await old.count('.running-apps .tile')) > 0);
+    await compare('.running-apps', 'running apps');
+    await Promise.all([old.press('Escape'), fresh.press('Escape')]);
+    await wait(500);
     await compare('#main', 'main');
     await compare('#bar', 'bar');
     await both('weather');

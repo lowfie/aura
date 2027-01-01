@@ -21,6 +21,10 @@
   inset: -13px -18px;
   content: '';
 }
+/* Wider while highlighted: a trembling pointer between two tiles must not switch to and fro. */
+.tile.focus::before {
+  inset: -21px -28px;
+}
 
 /*
  * The part that grows: one layer for each tile, with its shadow and outline painted into it. They used to be
@@ -115,6 +119,7 @@
 }
 
 .tile-running {
+  display: none;
   position: absolute;
   top: 16px;
   right: 16px;
@@ -123,6 +128,9 @@
   border-radius: 50%;
   background: #34d058;
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.28);
+}
+.tile.running .tile-running {
+  display: block;
 }
 
 .tile-name {

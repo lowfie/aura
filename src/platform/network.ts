@@ -2,7 +2,7 @@
 import { createSignal } from '../core/signal';
 import { isDemo } from './demo';
 
-export interface Network {
+interface Network {
   kind: 'wifi' | 'wired' | 'none';
   online: boolean;
   /** Name of the Wi-Fi network. */

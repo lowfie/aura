@@ -1,15 +1,11 @@
+/* It does not grow like a tile: the TV would paint all its text anew at every size, an eighth of a second each time. */
 .weather {
   padding: 24px 32px;
-  transition: transform var(--speed) var(--ease);
-  will-change: transform;
+  will-change: transform; /* a layer: the outline must not have the whole screen painted again */
 }
 .weather.focus {
   outline: 4px solid var(--accent);
   outline-offset: 6px;
-  transform: scale(1.03);
-}
-.weather.focus.pressed {
-  transform: scale(1);
 }
 
 .weather-now {

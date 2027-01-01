@@ -1,4 +1,5 @@
 /** What hangs on the corner of the tabs, one thing for each holiday. Drawn on the same 200 x 200 field as the figures. */
+import { h } from '../../core/dom';
 import type { HolidayId } from '../../state/settings';
 import { blob, dot, drawing, shape, stroke, type Paint } from './ink';
 
@@ -123,8 +124,7 @@ const HATS: Record<HolidayId, string> = {
 };
 
 export function hat(holiday: HolidayId): HTMLElement {
-  const element = document.createElement('div');
-  element.className = 'holiday-hat';
+  const element = h('div.holiday-hat');
   element.innerHTML = HATS[holiday]; // markup from this file only
   return element;
 }

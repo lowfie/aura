@@ -4,19 +4,20 @@ import { findFocusable, focused, focusKey, type Means } from '../core/focus';
 import { visibleInputs } from '../features/devices';
 import { askToBecomeHome } from '../features/homeRequest';
 import { launch, openTvSettings } from '../features/launch';
+import { closeRunningApp, runningApps, runningWindow } from '../features/runningApps';
 import { cancelMoving, movingKey, stopMoving } from '../features/tiles/mover';
 import { tileMenu } from '../features/tiles/tileMenu';
 import { growFrom, weatherPage } from '../features/weather/page';
 import { WEATHER_KEY } from '../features/weather/widget';
 import { t } from '../i18n';
-import { tv } from '../platform/homeChooser';
+import { appByKey, inputByKey, type AppItem } from '../platform/homeChooser';
 import { network } from '../platform/network';
 import { NOTICE_KEY } from '../screens/mainScreen';
 import { currentScreen, paintAhead, screenElement } from '../screens/screens';
 import { activateSetting, leavePane, prepareCategory } from '../screens/settings';
 import { BAR_BUTTONS, screenOfTab } from '../screens/topBar';
-import { closeMenu, isMenuOpen, menuEntryOf, openMenu, openPage, type Menu } from '../ui/menu';
-import { goTo, goToStart, land, leaveStart, step } from './navigator';
+import { closeMenu, isMenuOpen, menuEntryOf, openMenu, openPage, openSheet, type Menu } from '../ui/menu';
+import { forgetPositions, goTo, goToPrevious, goToStart, land, leaveStart, step } from './navigator';
 
 const CLOSING_MS = 200;
 /** All parts of the weather have come in. */
@@ -52,8 +53,8 @@ function openSetting(element: HTMLElement, by: Means): void {
 }
 
 function launchByKey(key: string, element: HTMLElement): void {
-  const input = tv.inputs.find((item) => item.key === key);
-  const app = tv.apps.find((item) => item.key === key);
+  const input = inputByKey(key);
+  const app = appByKey(key);
   if (input) void launch(input);
   else if (app) void launch(app, element);
 }
@@ -61,7 +62,7 @@ function launchByKey(key: string, element: HTMLElement): void {
 /** A long press: the menu of an app. False where there is none. */
 export function openContextMenu(): boolean {
   const tile = focused();
-  const app = tile && tv.apps.find((item) => item.key === focusKey(tile));
+  const app = tile && appByKey(focusKey(tile));
   if (!app || isMenuOpen() || movingKey() || !tile.classList.contains('tile')) return false;
   showMenu(tileMenu(app, tile, currentTileList()), app.key);
   return true;
@@ -74,8 +75,46 @@ export function goBack(): void {
   if (isMenuOpen()) leaveMenu();
   else if (movingKey()) cancelMoving();
   else if (currentScreen() === 'settings' && leavePane()) return;
-  // The main screen is the root: there Back goes between the first tile and the top bar.
-  else if (!leaveStart()) goToStart();
+  else if (goToPrevious()) return;
+  // The main screen is the root: there Back shows what is running, or else the start and the top bar.
+  else if (!openRunning() && !leaveStart()) goToStart();
+}
+
+/** From anywhere to the start of the main screen. */
+export function goHome(): void {
+  if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
+  closeMenu();
+  stopMoving();
+  forgetPositions();
+  goToStart();
+}
+
+/** The window of the running apps. False when there are none. */
+function openRunning(): boolean {
+  menuOpener = focusKey(focused() ?? document.body);
+  return showRunning();
+}
+
+/** `place` is the card to highlight, after the one before it has been closed. */
+function showRunning(place = 0): boolean {
+  const apps = runningApps();
+  if (!apps.length) return false;
+  const close = (app: AppItem, i: number) => {
+    void closeRunningApp(app);
+    if (!showRunning(i)) leaveMenu();
+  };
+  hideMain('running');
+  openSheet(
+    runningWindow(apps, isMenuOpen()),
+    [
+      ...apps.map((app) => ({ label: app.title, run: () => void launch(app) })),
+      ...apps.map((app, i) => ({ label: t('close'), stays: true, run: () => close(app, i) })),
+      { label: t('closeAll'), run: () => apps.forEach((app) => void closeRunningApp(app)) },
+    ],
+    () => hideMain('running', false),
+    Math.min(place, apps.length - 1),
+  );
+  return true;
 }
 
 function showMenu(menu: Menu, opener: string): void {
@@ -90,7 +129,7 @@ function leaveMenu(): void {
 
 function runMenuEntry(element: HTMLElement): void {
   const entry = menuEntryOf(element);
-  leaveMenu();
+  if (!entry?.stays) leaveMenu();
   entry?.run();
 }
 
@@ -103,13 +142,19 @@ function inputsMenu(): Menu {
   return { title: t('inputs'), entries };
 }
 
+/** The main screen gives way to a window of the full size: only the wallpaper and the snow remain behind it. */
+function hideMain(window: 'running' | 'weather', isHidden = true): void {
+  const live = byId('live');
+  live.dataset.window = window; // the styles know how each of them comes and goes
+  live.classList.toggle('behind', isHidden);
+}
+
 function openWeather(): void {
   const page = weatherPage();
   if (!page) return;
   const widget = () => findFocusable(screenElement('main'), WEATHER_KEY);
   menuOpener = WEATHER_KEY;
-  const live = byId('live');
-  live.classList.add('behind');
+  hideMain('weather');
   openPage(
     page,
     [
@@ -118,7 +163,7 @@ function openWeather(): void {
       { label: t('weatherSettings'), run: () => setTimeout(goTo, CLOSING_MS, 'settings', { category: 'catWeather' }) },
     ],
     () => {
-      live.classList.remove('behind');
+      hideMain('weather', false);
       growFrom(page, widget(), true);
     },
   );

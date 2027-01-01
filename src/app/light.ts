@@ -2,7 +2,7 @@
 import { focused, focusKey, focusMoved } from '../core/focus';
 import { shineAt, type Place } from '../features/ambient';
 import { glowOf } from '../features/tiles/tile';
-import { tv } from '../platform/homeChooser';
+import { appByKey } from '../platform/homeChooser';
 import { currentScreen, screenElement } from '../screens/screens';
 import { positionOf } from '../screens/scroller';
 import { settings } from '../state/settings';
@@ -15,7 +15,7 @@ focusMoved.on(updateLight);
 function placeOfLight(): Place | null {
   const tile = focused();
   if (!settings.ambient || !tile?.matches('.tile')) return null;
-  const app = tv.apps.find(({ key }) => key === focusKey(tile));
+  const app = appByKey(focusKey(tile));
   const color = app && glowOf(app);
   return color ? { ...middleOf(tile), color } : null;
 }

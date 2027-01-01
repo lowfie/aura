@@ -39,13 +39,52 @@ test('an app moves with the arrows', async () => {
   assert.equal(await tv.count('.tile.moving'), 0);
 });
 
-test('Back returns to the start; the edges lead to the next screen', async () => {
+test('Back returns to the main screen; the edges lead to the next one', async () => {
+  await tv.click('tab:apps');
   await tv.press('Escape');
-  assert.deepEqual([await tv.screen(), await tv.focusedKey()], ['main', 'youtube_default']);
-  await tv.press('ArrowDown');
+  assert.equal(await tv.screen(), 'main');
+  assert.match(await tv.focusedKey(), /^input:/, 'where the highlight was before');
+  for (let i = 0; i < 5 && (await tv.screen()) === 'main'; i++) await tv.press('ArrowDown');
   assert.equal(await tv.screen(), 'apps');
   await tv.press('ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft');
   assert.equal(await tv.screen(), 'main');
+});
+
+test('Back leads to the screen before, to the place that was highlighted there', async () => {
+  const other = await openLauncher();
+  const where = async () => [await other.screen(), await other.focusedKey()];
+  const openSettings = async () => {
+    await other.click('tab:settings');
+    assert.equal(await other.screen(), 'settings');
+  };
+  await other.press('ArrowRight');
+  const onMain = await where();
+  await openSettings();
+  await other.press('Escape');
+  assert.deepEqual(await where(), onMain);
+
+  await other.click('tab:apps');
+  await other.press('ArrowDown', 'ArrowRight');
+  const onApps = await where();
+  assert.equal(onApps[0], 'apps');
+  await openSettings();
+  await other.press('ArrowRight', 'Escape');
+  assert.equal(await other.screen(), 'settings', 'from a control first to its category');
+  await other.press('Escape');
+  assert.deepEqual(await where(), onApps);
+  await other.press('Escape');
+  assert.deepEqual(await where(), onMain);
+
+  // Home forgets the way.
+  await other.click('tab:apps');
+  await openSettings();
+  await other.page.evaluate(() => document.dispatchEvent(new Event('webOSRelaunch')));
+  await wait(500);
+  await openSettings();
+  await other.press('Escape');
+  assert.equal(await other.screen(), 'main');
+  assert.deepEqual(other.errors, []);
+  await other.close();
 });
 
 test('the top bar has inputs, network, TV settings and settings', async () => {

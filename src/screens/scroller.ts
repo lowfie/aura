@@ -25,6 +25,11 @@ export function scrollTo(content: HTMLElement, y: number, viewHeight = STAGE_HEI
 export const scrollBy = (content: HTMLElement, distance: number, viewHeight?: number): void =>
   scrollTo(content, positionOf(content) + distance, viewHeight);
 
+/** Brings an element up to this line, even where there is not content enough below it. */
+export function raise(content: HTMLElement, element: HTMLElement, top: number): void {
+  content.style.transform = `translate3d(0, ${top - element.offsetTop}px, 0)`;
+}
+
 /** Scrolls only as far as needed to bring an element between two lines; what is there already stays still. */
 export function reveal(
   content: HTMLElement,

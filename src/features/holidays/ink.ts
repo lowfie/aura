@@ -9,7 +9,7 @@ export interface Paint {
   line: string;
 }
 
-export interface ShapeOptions {
+interface ShapeOptions {
   /** How far the light part is moved up and to the left: the width of the shadow. */
   light?: readonly [x: number, y: number];
   width?: number;

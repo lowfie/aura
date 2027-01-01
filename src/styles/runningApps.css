@@ -1,0 +1,92 @@
+/*
+ * The running apps lie on the wallpaper, like the page with all apps. To fade a whole screen the TV has to put
+ * it together aside at every frame, and even a plain sheet of the full size costs it some of them. So the main
+ * screen goes and comes in one go, and only what comes moves.
+ */
+[data-window='running']:not(.behind):not([data-motion='reduced']) .main-screen {
+  animation: rise 260ms var(--glide);
+}
+[data-window='running'].behind .veil {
+  opacity: var(--veil-apps);
+}
+.running-apps {
+  display: grid;
+  justify-items: center;
+  color: var(--text);
+  opacity: 0;
+}
+#menu.on .running-apps {
+  opacity: 1;
+}
+/* After one of them has been closed the others are there at once. */
+#overlays:not([data-motion='reduced']) .running-apps:not(.again) {
+  animation: cards-in 240ms var(--glide);
+}
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+@keyframes cards-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+.running-apps h2 {
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.running-row {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 36px;
+  margin-bottom: 64px;
+}
+.running-app {
+  position: relative;
+  padding-top: 124px;
+}
+/* Painted anew at every opening, so without the glint and the large shadow. */
+.running-apps .tile-art::after {
+  display: none;
+}
+.running-apps .tile.focus .tile-card::before {
+  box-shadow: 0 0 0 4px var(--accent);
+}
+#overlays:not([data-theme='light']) .running-apps {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+/* Comes with the highlight of its card, which leaves it room to grow. */
+.running-close {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow: var(--edge);
+  opacity: 0;
+  transition: transform var(--speed) var(--ease);
+}
+.tile.focus + .running-close,
+.running-close.focus {
+  opacity: 1;
+}
+.running-close.focus {
+  background: var(--focus);
+  color: var(--on-focus);
+  transform: scale(1.1);
+}
+/* Reaches down to the card, so that the pointer does not lose it on the way. */
+.running-close::after {
+  position: absolute;
+  inset: -12px -12px -24px;
+  content: '';
+}

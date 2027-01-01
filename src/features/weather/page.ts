@@ -1,17 +1,17 @@
 /** All about the weather in a window that grows out of the widget: now, by the hour, ten days, and a card for every detail. */
 import { h, type Child } from '../../core/dom';
-import { locale, t, type TextKey } from '../../i18n';
+import { locale, shortWeekday, t, type TextKey } from '../../i18n';
 import { formatDate } from '../../i18n/dates';
+import { GLIDE, isMoving } from '../../state/motion';
 import { settings } from '../../state/settings';
 import { icon } from '../../ui/icons';
 import { menuButton } from '../../ui/menu';
-import { cityName } from './cities';
+import { shortCityName } from './cities';
 import { describeWeather } from './conditions';
 import { forecast, forecastTime } from './forecast';
 import { compass, pressureGauge, sunArc } from './gauges';
 import type { Forecast, ForecastDay } from './openMeteo';
 import { degrees } from './widget';
-import { isMoving } from '../../state/motion';
 
 const SHOWN_HOURS = 12;
 /** The window has grown most of the way by then. */
@@ -23,8 +23,8 @@ const WORTH_SAYING = 15;
 const FELT_DIFFERENCE = 2;
 const HPA_TO_MMHG = 0.750062;
 
-const GROW: KeyframeAnimationOptions = { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
-const SHRINK: KeyframeAnimationOptions = { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' };
+const GROW: KeyframeAnimationOptions = { duration: 340, easing: GLIDE };
+const SHRINK: KeyframeAnimationOptions = { duration: 260, easing: GLIDE, fill: 'forwards' };
 
 /** Null while there is no forecast. */
 export function weatherPage(): HTMLElement | null {
@@ -87,7 +87,7 @@ export function growFrom(page: HTMLElement, widget: HTMLElement | null, isClosin
 function now({ temperature, code, isDay, days: [today] }: Forecast): HTMLElement {
   return h(
     'div.weather-head',
-    h('div.weather-city', cityName(settings.city).split(',')[0]),
+    h('div.weather-city', shortCityName()),
     h('div.weather-degrees', degrees(temperature)),
     h('div.weather-condition', t(describeWeather(code, isDay).text)),
     h('div.weather-range', `${t('maxShort')} ${degrees(today.max)}, ${t('minShort')} ${degrees(today.min)}`),
@@ -108,7 +108,7 @@ const card = (title: TextKey, ...content: Child[]): HTMLElement => h('div.weathe
 
 /** A card with one large value and a line of explanation at the bottom. */
 const factCard = (title: TextKey, value: Child, note: Child, ...drawing: Child[]): HTMLElement =>
-  h('div.weather-card', h('h4', t(title)), h('div.weather-value', value), ...drawing, h('p', note));
+  card(title, h('div.weather-value', value), ...drawing, h('p', note));
 
 // ---- by the hour and by the day ----
 
@@ -143,12 +143,11 @@ function tenDays(days: ForecastDay[]): HTMLElement[] {
   const highest = Math.max(...days.map(({ max }) => max));
   const place = (value: number) => ((value - lowest) / Math.max(1, highest - lowest)) * 100;
   return days.map(({ date, code, min, max, chance }, i) => {
-    const weekday = formatDate(new Date(`${date}T12:00`), locale(), { weekday: 'short' });
     const bar = h('i');
     bar.style.cssText = `left: ${place(min)}%; right: ${100 - place(max)}%; background: linear-gradient(90deg, ${warmth(min)}, ${warmth(max)})`;
     return h(
       'div.weather-day',
-      h('span', i ? weekday : t('today')),
+      h('span', i ? shortWeekday(date) : t('today')),
       weatherIcon(code),
       h('small', chanceOf(chance)),
       h('span.dimmed-value', degrees(min)),
@@ -215,16 +214,18 @@ function sunCard({ sunrise, sunset, utcOffsetSeconds }: Forecast): HTMLElement {
 
 function windCard({ wind, gusts, windFrom }: Forecast): HTMLElement {
   const sides = [t('north'), t('east'), t('south'), t('west')];
-  return h(
-    'div.weather-card',
-    h('h4', t('wind')),
+  return card(
+    'wind',
     compass(windFrom, sides, String(Math.round(wind)), t('ms')),
     h('p', `${t('gusts')} ${Math.round(gusts)} ${t('ms')}`),
   );
 }
 
+/** Small amounts get one digit after the point. */
+const rounded = (value: number, isSmall: boolean) => (isSmall ? Math.round(value * 10) / 10 : Math.round(value));
+
 function precipitationCard({ days: [today, tomorrow] }: Forecast): HTMLElement {
-  const amount = (value: number) => `${Math.round(value * (value < 1 ? 10 : 1)) / (value < 1 ? 10 : 1)} ${t('mm')}`;
+  const amount = (value: number) => `${rounded(value, value < 1)} ${t('mm')}`;
   return factCard(
     'precipitation',
     amount(today.precipitation),
@@ -248,17 +249,15 @@ const humidityCard = ({ humidity, dewPoint }: Forecast) =>
 
 function visibilityCard({ visibility }: Forecast): HTMLElement {
   const km = visibility / 1000;
-  const shown = km < 3 ? Math.round(km * 10) / 10 : Math.round(km);
-  return factCard('visibility', `${shown} ${t('km')}`, t(km >= 10 ? 'seesFar' : km >= 4 ? 'seesWell' : 'seesBadly'));
+  return factCard(
+    'visibility',
+    `${rounded(km, km < 3)} ${t('km')}`,
+    t(km >= 10 ? 'seesFar' : km >= 4 ? 'seesWell' : 'seesBadly'),
+  );
 }
 
 function pressureCard({ pressure }: Forecast): HTMLElement {
   const value = Math.round(settings.lang === 'ru' ? pressure * HPA_TO_MMHG : pressure);
   const note = pressure < 1005 ? 'pressureLow' : pressure > 1022 ? 'pressureHigh' : 'pressureNormal';
-  return h(
-    'div.weather-card',
-    h('h4', t('pressure')),
-    pressureGauge(pressure, String(value), t('pressureUnit')),
-    h('p', t(note)),
-  );
+  return card('pressure', pressureGauge(pressure, String(value), t('pressureUnit')), h('p', t(note)));
 }

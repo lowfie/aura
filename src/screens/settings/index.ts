@@ -3,20 +3,17 @@ import { h } from '../../core/dom';
 import { morph } from '../../core/morph';
 import { findFocusable, focus, focusable, focused, focusKey, focusMoved, type Means } from '../../core/focus';
 import { t } from '../../i18n';
-import { settings, type Settings } from '../../state/settings';
+import { GLIDE, isMoving } from '../../state/motion';
 import { icon } from '../../ui/icons';
 import { placeThumb } from '../../ui/thumb';
 import { currentScreen, screenElement } from '../screens';
-import { reveal, scrollBy } from '../scroller';
+import { raise, reveal, scrollBy } from '../scroller';
 import { controlOf, forgetControls } from './controls';
 import { PANES } from './panes';
-import { appKeyOf } from './panes/apps';
 import type { Pane } from './panes/pane';
-import { renderPreview, type PreviewOptions } from './preview';
-import { isMoving } from '../../state/motion';
+import { forgetPreview, holdPreview, preparePreview, refreshPreview, stopPreview } from './preview';
+import { revealInStrip, turnStrip } from './strip';
 
-/** The highlight arrives first, and quick presses of the arrows skip the preview. */
-const PREVIEW_DELAY = 260;
 /** A category opens when the highlight has arrived and stays: building a pane takes a frame or two. */
 const CATEGORY_DELAY = 240;
 /** The first one comes after the slide, which needs all the speed there is. */
@@ -24,31 +21,33 @@ const OPENING_MS = 360;
 
 /** A highlighted control keeps this distance from the edges, so that the next one can be seen. */
 const PANE_MARGIN = 170;
+/** A field that is typed in goes up to here: the keyboard of the TV covers the lower half of the screen. */
+const FIELD_TOP = 40;
 
 const TURN_DISTANCE = 36;
 const TURN_MS = 240;
-/** Three pictures with their gaps. */
-const STRIP_PAGE = 657;
-const STRIP_MARGIN = 110;
 
 const root = screenElement('settings');
 let openPane: Pane = PANES[0];
 /** The category to open the next time. */
 let lastSeen = openPane.title;
-let previewTimer = 0;
 let categoryTimer = 0;
-let openedAt = 0;
-/** What the preview shows; empty when it has to be drawn again. */
-let previewKey = '';
+let staleTimer = 0;
+/** Something has changed while the settings were out of view. */
+let isStale = true;
 
 const categoryKey = (pane: Pane) => `category:${pane.title}`;
 const paneBody = () => root.querySelector<HTMLElement>('.pane-body');
 
-/** Opens a category; by default the one that was open last. */
+/**
+ * Opens a category; by default the one that was open last. That one is ready, so that the slide begins at once;
+ * what has changed meanwhile is drawn after it.
+ */
 export function openSettings(title: Pane['title'] = lastSeen): void {
-  openedAt = performance.now();
+  holdPreview(OPENING_MS);
   lastSeen = title;
-  showPane(title);
+  if (title !== openPane.title || !paneBody()) showPane(title);
+  else if (isStale) staleTimer = window.setTimeout(renderSettings, OPENING_MS);
 }
 
 /** Builds a category that will probably be opened next, out of view. */
@@ -69,22 +68,25 @@ function showPane(title: Pane['title']): void {
 export const forgetCategory = (): void => {
   clearTimeout(categoryTimer);
   lastSeen = PANES[0].title;
-  if (currentScreen() === 'settings' || openPane === PANES[0]) return;
-  paneBody()?.remove();
-  openPane = PANES[0];
 };
 
 /** Builds the screen before it is needed, so that opening it is only a slide. */
 export function prepareSettings(): void {
-  if (root.childElementCount) return;
-  renderSettings();
-  refreshNote(false);
-  renderPreview({});
+  if (currentScreen() === 'settings' || (!isStale && openPane.title === lastSeen)) return;
+  showPane(lastSeen);
+  preparePreview(categoryKey(openPane));
+}
+
+/** To be called when apps, inputs, settings or the weather have changed. Out of view it can wait. */
+export function updateSettings(): void {
+  forgetPreview();
+  if (currentScreen() === 'settings') renderSettings();
+  else isStale = true;
 }
 
 /** Brings the screen up to date. Only what differs is touched, so the highlight and the scroll position stay. */
-export function renderSettings(): void {
-  previewKey = ''; // apps, inputs or the weather may be different
+function renderSettings(): void {
+  isStale = false;
   const nav = h('nav', h('h1', t('settings')), ...PANES.map(categoryButton));
   const oldNav = root.querySelector('nav');
   if (oldNav) morph(oldNav, nav);
@@ -107,12 +109,9 @@ export function renderSettings(): void {
   if (currentScreen() === 'settings') refreshPreview();
 }
 
-/** Under the highlighted category, or else the open one. */
 function placeNavThumb(): void {
   const thumb = root.querySelector<HTMLElement>('.nav-thumb');
-  const target =
-    root.querySelector<HTMLElement>('.category.focus') ?? root.querySelector<HTMLElement>('.category.active');
-  if (thumb) placeThumb(thumb, target, target?.classList.contains('focus') ?? false);
+  if (thumb) placeThumb(thumb, root, '.category');
 }
 
 focusMoved.on(() => {
@@ -134,7 +133,10 @@ export const defaultSettingsKey = (): string => categoryKey(openPane);
 export function activateSetting(element: HTMLElement): void {
   openCategory(element);
   controlOf(focusKey(element))?.activate(element);
+  if (isTypedIn(element)) scrollPaneTo(element);
 }
+
+const isTypedIn = (element: HTMLElement) => element.contains(document.activeElement);
 
 /** Back: from the pane to its category. False when already there. */
 export function leavePane(): boolean {
@@ -194,7 +196,7 @@ const slideIn = (element: HTMLElement, by: 1 | -1) =>
       { opacity: 0, transform: `translate3d(${by * TURN_DISTANCE}px, 0, 0)` },
       { opacity: 1, transform: 'none' },
     ],
-    { duration: TURN_MS, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+    { duration: TURN_MS, easing: GLIDE },
   );
 
 /** The pointer on one of the small arrows: turns a value, or a row of pictures by almost its width. */
@@ -203,21 +205,7 @@ export function turnWithPointer(arrow: HTMLElement): void {
   const line = arrow.closest<HTMLElement>('.stepper');
   const strip = arrow.closest('.strip-group')?.querySelector<HTMLElement>('.strip');
   if (line) turnSetting(line, by);
-  else if (strip) scrollStrip(strip, stripPosition(strip) + by * STRIP_PAGE);
-}
-
-const stripPosition = (strip: HTMLElement): number => -new DOMMatrix(strip.style.transform).m41;
-
-function scrollStrip(strip: HTMLElement, x: number): void {
-  const max = Math.max(0, strip.scrollWidth - strip.clientWidth);
-  strip.style.transform = `translate3d(${-Math.min(max, Math.max(0, x))}px, 0, 0)`;
-}
-
-/** Keeps the neighbours of the highlighted picture in view. */
-function revealInStrip(strip: HTMLElement, element: HTMLElement): void {
-  const lowest = element.offsetLeft + element.offsetWidth + STRIP_MARGIN - strip.clientWidth;
-  const highest = element.offsetLeft - STRIP_MARGIN;
-  scrollStrip(strip, Math.min(highest, Math.max(lowest, stripPosition(strip))));
+  else if (strip) turnStrip(strip, by);
 }
 
 function openCategory(element: HTMLElement): void {
@@ -238,6 +226,7 @@ function scrollPaneTo(element: HTMLElement): void {
   const body = paneBody();
   const height = body?.parentElement?.clientHeight;
   if (!body || !height) return;
+  if (isTypedIn(element)) return raise(body, element, FIELD_TOP);
   reveal(
     body,
     strip?.closest<HTMLElement>('.strip-group') ?? element,
@@ -252,40 +241,9 @@ export function scrollPane(distance: number): void {
   if (body?.parentElement) scrollBy(body, distance, body.parentElement.clientHeight);
 }
 
-/** Shows the highlighted option in the small screens, before it is applied. */
-function refreshPreview(): void {
-  const element = focused();
-  const key = element ? focusKey(element) : '';
-  const patch = controlOf(key)?.patch;
-  const isChange = !!patch && (Object.keys(patch) as (keyof Settings)[]).some((name) => settings[name] !== patch[name]);
-  schedulePreview({ patch, appKey: appKeyOf(key), isAnimated: key === 'motion' });
-  refreshNote(isChange);
-}
-
-/** Says whether the picture shows what is, or what would be. */
-function refreshNote(isChange: boolean): void {
-  const note = root.querySelector('.preview-column p');
-  if (!note) return;
-  note.textContent = t(isChange ? 'previewTry' : 'previewNow');
-  note.classList.toggle('try', isChange);
-}
-
-/** Draws the small screens a moment later, and only when they would look different. */
-function schedulePreview(options: PreviewOptions): void {
-  clearTimeout(previewTimer);
-  const key = JSON.stringify(options);
-  if (key === previewKey) return;
-  previewTimer = window.setTimeout(
-    () => {
-      previewKey = key;
-      renderPreview(options);
-    },
-    Math.max(PREVIEW_DELAY, openedAt + OPENING_MS - performance.now()),
-  );
-}
-
-/** The settings are out of view. They stay in the page, ready for the next time. */
+/** The settings are out of view. They stay in the page, ready for the next time: from the top of the pane. */
 export function closeSettings(): void {
-  clearTimeout(categoryTimer);
-  clearTimeout(previewTimer);
+  [categoryTimer, staleTimer].forEach(clearTimeout);
+  stopPreview();
+  showPane(lastSeen);
 }

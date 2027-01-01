@@ -12,3 +12,6 @@ export const POPULAR_CITIES: City[] = [
 export const cityName = (city: City): string => (settings.lang === 'en' && city.en) || city.name;
 
 export const isSameCity = (a: City, b: City): boolean => a.lat === b.lat && a.lon === b.lon;
+
+/** Cities that were searched for also carry their region and country. */
+export const shortCityName = (): string => cityName(settings.city).split(',')[0];

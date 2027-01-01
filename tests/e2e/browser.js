@@ -51,6 +51,8 @@ export async function openLauncher({ query = '', settings = {}, date, viewport, 
       await wait(ms);
       await page.keyboard.up(key);
     },
+    /** Waits for what comes by itself after the start, however busy the computer is. */
+    until: (isThere) => page.waitForFunction(isThere, { polling: 50, timeout: 8000 }),
     /** Presses a key until the highlighted element has a key with this beginning. */
     async pressUntil(key, prefix, limit = 14) {
       for (let i = 0; i < limit && !(await focusedKey())?.startsWith(prefix); i++) await press(key);
@@ -91,9 +93,9 @@ function prepare(settings, date) {
 async function mockWeather(page) {
   await page.setRequestInterception(true);
   page.on('request', (request) => {
-    const { hostname } = new URL(request.url().startsWith('http') ? request.url() : 'file://local/');
+    const { hostname, searchParams } = new URL(request.url().startsWith('http') ? request.url() : 'file://local/');
     if (!hostname.endsWith('open-meteo.com')) return void request.continue();
-    const body = JSON.stringify(hostname.startsWith('geocoding') ? CITIES : FORECAST);
+    const body = JSON.stringify(hostname.startsWith('geocoding') ? citiesFor(searchParams.get('name')) : FORECAST);
     return void request.respond({
       headers: { 'access-control-allow-origin': '*' },
       contentType: 'application/json',
@@ -102,9 +104,26 @@ async function mockWeather(page) {
   });
 }
 
+/** What the service really answers: it knows Murmansk, but not its Russian name. */
+const MURMANSK = { admin1: 'Мурманская Область', country: 'Россия', latitude: 68.98, longitude: 33.09 };
 const CITIES = {
-  results: [{ name: 'Тверь', admin1: 'Тверская область', country: 'Россия', latitude: 56.86, longitude: 35.9 }],
+  тверь: [
+    {
+      id: 1,
+      feature_code: 'PPL',
+      name: 'Тверь',
+      admin1: 'Тверская область',
+      country: 'Россия',
+      latitude: 56.86,
+      longitude: 35.9,
+    },
+  ],
+  мурманск: [
+    { id: 2, feature_code: 'PPL', name: 'Мурманские Ворота', country: 'Россия', latitude: 60.69, longitude: 32.1 },
+  ],
+  murmansk: [{ id: 3, feature_code: 'PPLA', name: 'Murmansk', population: 295_374, ...MURMANSK }],
 };
+const citiesFor = (name) => ({ results: CITIES[name] });
 const range = (count, make) => Array.from({ length: count }, (_, i) => make(i));
 const FORECAST = {
   utc_offset_seconds: 10_800,

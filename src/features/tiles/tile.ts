@@ -1,11 +1,11 @@
 import { h } from '../../core/dom';
-import { focusable } from '../../core/focus';
+import { focusable, focusKey } from '../../core/focus';
 import { t } from '../../i18n';
 import { appIcon } from '../../platform/appIcons';
-import { tv, type AppItem } from '../../platform/homeChooser';
+import { appByKey, tv, type AppItem } from '../../platform/homeChooser';
 import { movingKey } from './mover';
 
-export const tileSelector = (key: string): string => `.tile[data-focus="${CSS.escape(key)}"]`;
+const tileSelector = (key: string): string => `.tile[data-focus="${CSS.escape(key)}"]`;
 
 /** A wrapping row of app tiles, or a hint when there are none. */
 export function tileList(apps: AppItem[]): HTMLElement {
@@ -34,7 +34,15 @@ export function refreshTileArt(app: AppItem): void {
   document.querySelectorAll(`${tileSelector(app.key)} .tile-art`).forEach((art) => art.replaceWith(tileArt(app)));
 }
 
-function tileArt(app: AppItem): HTMLElement {
+/** Shows the green dots where they belong now. They are no part of what is drawn, or a tile would be new with each. */
+export function markRunningTiles(): void {
+  document.querySelectorAll<HTMLElement>('.tile').forEach((element) => {
+    const app = appByKey(focusKey(element));
+    element.classList.toggle('running', !!app && tv.running.has(app.id));
+  });
+}
+
+export function tileArt(app: AppItem): HTMLElement {
   const art = h('div.tile-art');
   const icon = appIcon(app.key);
   const color = icon?.edgeColor ?? app.color;
@@ -46,6 +54,6 @@ function tileArt(app: AppItem): HTMLElement {
   } else {
     art.append(h('b', app.title)); // the name, as large as it fits: one letter says nothing
   }
-  if (tv.running.has(app.id)) art.append(h('i.tile-running'));
+  art.append(h('i.tile-running'));
   return art;
 }

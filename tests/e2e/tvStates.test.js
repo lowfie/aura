@@ -7,7 +7,7 @@ test('works without Home Chooser: apps, icons, inputs and running apps come thro
   assert.equal(await tv.count('#main .pill'), 0, 'nothing insists on Home Chooser');
   assert.ok((await tv.count('#main .tile')) > 0);
   assert.equal(await tv.count('#main .tile img'), await tv.count('#main .tile'));
-  assert.equal(await tv.count('#main [data-focus="youtube_default"] .tile-running'), 1);
+  assert.equal(await tv.count('#main [data-focus="youtube_default"].running'), 1);
   await tv.click('youtube_default');
   await wait(1200);
   assert.deepEqual(await tv.launched(), ['youtube']);
@@ -41,7 +41,7 @@ test('Home Chooser takes over as soon as it answers', async () => {
     HomeChooser.mock.scenario = 'selected-home';
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await wait(600);
+  await wait(2500); // it is asked once the launcher is open again and the tiles have arrived
   await tv.page.evaluate(() => {
     HomeChooser.mock.launchPoints = HomeChooser.mock.launchPoints.filter(({ id }) => id !== 'plex');
     HomeChooser.mock.notify('listLaunchPoints');
@@ -49,6 +49,30 @@ test('Home Chooser takes over as soon as it answers', async () => {
   await tv.click('tab:apps');
   await wait(300);
   assert.equal(await tv.count('#apps .tile'), 18, 'changes arrive by themselves');
+  await tv.close();
+});
+
+test('an app that starts or stops gets or loses its dot, and no tile is built again for it', async () => {
+  const tv = await openLauncher();
+  const report = (running) =>
+    tv.page.evaluate((ids) => {
+      HomeChooser.mock.running = ids.map((id) => ({ id }));
+      HomeChooser.mock.notify('listRunning');
+    }, running);
+  const running = () =>
+    tv.page.evaluate(() => [...document.querySelectorAll('#main .tile.running')].map((tile) => tile.dataset.focus));
+  await tv.page.evaluate(() => document.querySelectorAll('#main .tile').forEach((tile) => (tile.isOld = true)));
+  await report(['okko']);
+  await wait(200);
+  assert.deepEqual(await running(), ['okko_default']);
+  // Something else changes and has the screen drawn again.
+  await tv.page.evaluate(() => {
+    HomeChooser.mock.inputs[0].connected = !HomeChooser.mock.inputs[0].connected;
+    HomeChooser.mock.notify('listInputs');
+  });
+  await wait(300);
+  assert.deepEqual(await running(), ['okko_default']);
+  assert.ok(await tv.page.evaluate(() => [...document.querySelectorAll('#main .tile')].every((tile) => tile.isOld)));
   await tv.close();
 });
 

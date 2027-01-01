@@ -1,4 +1,5 @@
 /** The tiles and panels that holiday particles can touch. */
+import { canvasOf } from '../../core/dom';
 import { focusKey } from '../../core/focus';
 import { pixelDensity, STAGE_HEIGHT, STAGE_WIDTH, type Stage } from '../../core/screen';
 import { COVER_ABOVE, COVER_BELOW, createCover, type Cover } from './cover';
@@ -61,13 +62,10 @@ function create(element: HTMLElement, scene: Scene): Surface {
   if (!scene.cover) return { element, cover: null, canvas: null, box: null, isBackground, grownAt: 0 };
   const width = element.offsetWidth;
   const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, element.offsetHeight / 2);
-  const canvas = document.createElement('canvas');
-  canvas.className = 'holiday-cover';
-  canvas.dataset.width = String(width);
   const height = COVER_ABOVE + COVER_BELOW;
   const density = Math.min(MAX_COVER_DENSITY, pixelDensity());
-  canvas.width = Math.round(width * density);
-  canvas.height = Math.round(height * density);
+  const canvas = canvasOf(Math.round(width * density), Math.round(height * density), 'holiday-cover');
+  canvas.dataset.width = String(width);
   canvas.style.cssText = `width: ${width}px; height: ${height}px`;
   canvas.getContext('2d')?.clearRect(0, 0, 1, 1); // makes it a layer now, not with the first snow
   return { element, cover: createCover(scene.cover, { width, radius }), canvas, box: null, isBackground, grownAt: 0 };

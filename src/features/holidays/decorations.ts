@@ -1,7 +1,8 @@
 /** Shows the current holiday: particles behind and in front of the interface, and the garland. */
-import { byId } from '../../core/dom';
+import { byId, h } from '../../core/dom';
 import { focusMoved } from '../../core/focus';
 import { currentStage } from '../../core/screen';
+import { isRich } from '../../state/motion';
 import { settings, type HolidayId } from '../../state/settings';
 import { saluted, sprayed } from './actors';
 import { currentHoliday } from './calendar';
@@ -10,7 +11,6 @@ import { createGarland } from './garland';
 import { hat } from './hats';
 import type { Particle } from './particle';
 import { SCENES } from './scenes';
-import { isRich } from '../../state/motion';
 
 const AMOUNT = { small: 0.4, medium: 1, large: 1.8 } as const;
 /** Enough for a small picture. */
@@ -92,11 +92,8 @@ function stillParticles(holiday: HolidayId): Particle[] {
   return still.particles;
 }
 
-function particleCanvas(): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'holiday-particles';
-  return canvas;
-}
+/** The engine gives it its size. */
+const particleCanvas = () => h('canvas.holiday-particles') as HTMLCanvasElement;
 
 /** Lets the pointer play with the decorations without taking anything from the launcher. */
 export function listenToPlay(): void {

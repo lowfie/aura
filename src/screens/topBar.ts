@@ -1,5 +1,5 @@
 import { byId, h, type Child } from '../core/dom';
-import { focusable, focused, focusKey, focusMoved } from '../core/focus';
+import { findFocusable, focusable, focused, focusMoved } from '../core/focus';
 import { barClock, updateClocks } from '../features/clock';
 import { visibleInputs } from '../features/devices';
 import { t } from '../i18n';
@@ -20,18 +20,20 @@ export const screenOfTab = (key: string): Screen | null =>
 let shownContent = '';
 
 export function renderTopBar(active: Screen): void {
-  const next = topBarContent(active);
+  const next = topBarContent();
   const content = contentKey(next);
-  if (content === shownContent) return updateClocks(topBar);
-  shownContent = content;
-  const positions = thumbs().map((thumb) => thumb.style.cssText);
-  topBar.replaceChildren(...next);
-  // The new thumbs start where the old ones were, so that they go on sliding.
-  thumbs().forEach((thumb, i) => {
-    thumb.style.cssText = positions[i] ?? '';
-    void thumb.offsetWidth;
-  });
-  placeThumbs();
+  if (content === shownContent) updateClocks(topBar);
+  else {
+    shownContent = content;
+    const positions = thumbs().map((thumb) => thumb.style.cssText);
+    topBar.replaceChildren(...next);
+    // The new thumbs start where the old ones were, so that they go on sliding.
+    thumbs().forEach((thumb, i) => {
+      thumb.style.cssText = positions[i] ?? '';
+      void thumb.offsetWidth;
+    });
+  }
+  markActiveTab(active);
 }
 
 /** The clock ticks on its own and is no reason to build the bar again. */
@@ -40,14 +42,7 @@ const contentKey = (content: HTMLElement[]) =>
 
 const thumbs = () => Array.from(topBar.querySelectorAll<HTMLElement>('.tab-thumb'));
 
-/** Slides the light patch of each group under its highlighted button, or else under the active tab. */
-function placeThumbs(): void {
-  for (const thumb of thumbs()) {
-    const group = thumb.parentElement;
-    const target = group?.querySelector<HTMLElement>('.tab.focus') ?? group?.querySelector<HTMLElement>('.tab.active');
-    placeThumb(thumb, target, target?.classList.contains('focus') ?? false);
-  }
-}
+const placeThumbs = () => thumbs().forEach((thumb) => placeThumb(thumb, thumb.parentElement!, '.tab'));
 
 let wasInBar = false;
 focusMoved.on(() => {
@@ -56,20 +51,21 @@ focusMoved.on(() => {
   wasInBar = isInBar;
 });
 
+// The font arrives after the first picture, and the tabs get wider with it.
+document.fonts.addEventListener('loadingdone', placeThumbs);
+
 /** Moves the active mark without a redraw, so that the tabs can animate. */
 export function markActiveTab(active: Screen): void {
-  topBar.querySelectorAll<HTMLElement>('.tab').forEach((tab) => {
-    tab.classList.toggle('active', focusKey(tab) === tabKey(active));
-  });
-  shownContent = contentKey(topBarContent(active));
+  const tab = findFocusable(topBar, tabKey(active));
+  if (!tab || tab.classList.contains('active')) return;
+  topBar.querySelector('.tab.active')?.classList.remove('active');
+  tab.classList.add('active');
   placeThumbs();
 }
 
-/** The bar with one tab active. */
-function topBarContent(active: Screen): HTMLElement[] {
-  const tab = (screen: Screen, content: Child) =>
-    h(screen === active ? 'div.tab.active' : 'div.tab', focusable(tabKey(screen), 'bar'), content);
+function topBarContent(): HTMLElement[] {
   const button = (key: string, ...content: Child[]) => h('div.tab', focusable(key, 'bar'), ...content);
+  const tab = (screen: Screen, content: Child) => button(tabKey(screen), content);
   const hasInputs = settings.inputs && visibleInputs().length > 0;
   return [
     h('div.tabs', h('i.tab-thumb'), tab('main', t('tabMain')), tab('apps', t('tabApps'))),

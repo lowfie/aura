@@ -23,6 +23,13 @@ export function h(spec: string, ...args: (Child | Attributes)[]): HTMLElement {
   return element;
 }
 
+/** A canvas with this many pixels; how large it is shown is up to the styles. */
+export function canvasOf(width: number, height: number, className = ''): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  Object.assign(canvas, { width, height, className });
+  return canvas;
+}
+
 /** Looks up an element that index.html is known to contain. */
 export function byId(id: string): HTMLElement {
   const element = document.getElementById(id);

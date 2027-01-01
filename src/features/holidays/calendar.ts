@@ -23,7 +23,7 @@ export const PERIODS: Period[] = [
 
 const toNumber = ([month, day]: MonthDay) => month * 100 + day;
 
-export function holidayOn(date: Date): HolidayId | null {
+function holidayOn(date: Date): HolidayId | null {
   const today = toNumber([date.getMonth() + 1, date.getDate()]);
   const period = PERIODS.find(({ from, to }) => {
     const [start, end] = [toNumber(from), toNumber(to)];

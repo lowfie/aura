@@ -6,6 +6,7 @@ import type { Spray } from './figures/figure';
 import { createPainter, type Painter } from './painter';
 import { PICTURES } from './pictures';
 import type { Flow, Scene } from './scenes';
+import { createSpeedWatch } from './speed';
 import { sprite } from './sprites';
 import { drawCover, findSurfaces, measure, type Surface } from './surfaces';
 
@@ -45,11 +46,11 @@ const GLOW_TURN = 4;
 /**
  * Below the first the scene gets lighter, so that the launcher itself stays smooth. If even that is too much
  * for the TV, below the second, nothing falls any more; the garland, the figures and the lying snow stay.
+ * A good TV with the highlight moving is a little above the first.
  */
-const MIN_FPS = [48, 40];
-const FPS_WINDOW_MS = 2000;
-/** The start, and the painting ahead after it, are always slow and say nothing about the scene. */
-const WARM_UP_MS = 9000;
+const MIN_FPS = [45, 38];
+/** What slowed the TV down may be over after this long: on the next return the scene is complete again. */
+const FORGIVE_MS = 10 * 60_000;
 /** Shares of the layout's size; a screen with fewer pixels gets smaller canvases. */
 const FULL_RESOLUTION = 0.75;
 const LOW_RESOLUTION = 0.5;
@@ -81,7 +82,8 @@ export function startEngine(
 ): HolidayEngine {
   const backPainter = createPainter(back);
   const frontPainter = createPainter(front);
-  let resolution = scene.isSoft ? LOW_RESOLUTION : FULL_RESOLUTION;
+  const fullResolution = scene.isSoft ? LOW_RESOLUTION : FULL_RESOLUTION;
+  let resolution = fullResolution;
   /** How many steps lighter the scene is. */
   let lightness = 0;
   let flowing = createFlows(scene, amount);
@@ -91,6 +93,7 @@ export function startEngine(
   let obstacles: Surface[] = [];
   const behind: Particle[] = [];
   const inFront: Particle[] = [];
+  const speed = createSpeedWatch();
   let isBackEmpty = false;
   let isFrontEmpty = false;
   let pointer: Point | null = null;
@@ -101,9 +104,8 @@ export function startEngine(
   let nextCover = 0;
   let lastTurn = 0;
   let turns = 0;
-  let fpsStart = lastFrame + WARM_UP_MS;
+  let lightenedAt = 0;
   let movingUntil = 0;
-  let frames = 0;
   let request = 0;
   let isPaused = false;
   let isFirstDue = false;
@@ -112,12 +114,12 @@ export function startEngine(
     request = requestAnimationFrame(frame);
     if (isPaused && !isFirstDue) return;
     isFirstDue = false;
-    watchSpeed(now);
+    if (speed.isTooSlow(now, now - lastFrame, MIN_FPS[lightness])) lighten(now);
     const seconds = Math.min(MAX_STEP, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
     if (now < movingUntil && now - lastMeasure > MEASURE_MS) {
       lastMeasure = now;
-      look();
+      locate();
     }
 
     const wind = Math.sin(now / 5200) * 14 + Math.sin(now / 1900) * 6;
@@ -180,13 +182,18 @@ export function startEngine(
     return isEmpty;
   }
 
+  /** Too many at once would be too much for the TV: the oldest give way. */
+  function release(particles: Particle[]): void {
+    flying = [...flying, ...particles].slice(-MAX_LOOSE);
+  }
+
   function throwOff(particles: Particle[], { box }: Surface): void {
     if (!box || !particles.length) return;
     for (const particle of particles) {
       particle.x += box.left;
       particle.y += box.top;
     }
-    flying = [...flying, ...particles].slice(-MAX_LOOSE);
+    release(particles);
   }
 
   /** What lay on the highlighted tile slides off it while it grows. */
@@ -210,7 +217,7 @@ export function startEngine(
         angle,
       );
     });
-    flying = [...flying, ...added].slice(-MAX_LOOSE);
+    release(added);
   }
 
   function salute(seconds: number): void {
@@ -240,32 +247,35 @@ export function startEngine(
       if (weight <= 0) particle.spin = 0;
       return { ...particle, weight, growth };
     });
-    flying = [...flying, ...added].slice(-MAX_LOOSE);
+    release(added);
   }
 
-  function look(): void {
-    surfaces = findSurfaces(surfaces, scene);
+  /** Measures where the surfaces are now. Which there are changes only with a redraw: see refresh. */
+  function locate(): void {
     const stage = currentStage();
     surfaces.forEach((surface) => measure(surface, stage));
     obstacles = [...surfaces.values()].filter(({ box }) => box);
   }
 
-  /** Makes the scene lighter when the TV cannot keep up. */
-  function watchSpeed(now: number): void {
-    if (now < fpsStart) return;
-    frames++;
-    const elapsed = now - fpsStart;
-    if (elapsed < FPS_WINDOW_MS) return;
-    // A much longer window means that the page was in the background, not that it is slow.
-    const isSlow = elapsed < FPS_WINDOW_MS * 2 && (frames * 1000) / elapsed < MIN_FPS[lightness];
-    fpsStart = now;
-    frames = 0;
-    if (!isSlow) return;
-    lightness++;
-    front.dataset.lightness = String(lightness); // for the tests
+  function lighten(now: number): void {
+    lightenedAt = now;
+    setLightness(lightness + 1);
     if (lightness === 1) setResolution(LOW_RESOLUTION);
     // Half of them do not come back once they have fallen: none may vanish in the air.
     flowing.forEach((particle, i) => (particle.isLast = lightness > 1 || i % 2 === 1));
+  }
+
+  /** Brings back what was taken away, while the scene cannot be seen. */
+  function forgive(): void {
+    if (!lightness || performance.now() - lightenedAt < FORGIVE_MS) return;
+    setLightness(0);
+    setResolution(fullResolution);
+    flowing = createFlows(scene, amount);
+  }
+
+  function setLightness(value: number): void {
+    lightness = value;
+    front.dataset.lightness = String(value); // for the tests
   }
 
   function setResolution(value: number): void {
@@ -276,9 +286,22 @@ export function startEngine(
     }
   }
 
+  /** The pointer wipes snow and petals off the edges it crosses. */
+  function sweep(from: Point, to: Point): void {
+    const push = { x: Math.max(-320, Math.min(320, (to.x - from.x) * 9)), y: 0 };
+    for (const surface of obstacles) {
+      const { box, cover } = surface;
+      if (!box || !cover) continue;
+      if (to.x < box.left || to.x > box.right || Math.abs(to.y - box.top) > BRUSH_REACH) continue;
+      throwOff(cover.brush(to.x - box.left, push), surface);
+      drawCover(surface);
+    }
+  }
+
   // Start loading the pictures now, so that a burst does not begin without them.
   [...scene.burst, ...PICTURES.sparks, ...PICTURES.smoke, ...PICTURES.fire].forEach(sprite);
-  setResolution(resolution);
+  setLightness(0);
+  setResolution(fullResolution);
   request = requestAnimationFrame(frame);
 
   function wake(): void {
@@ -288,8 +311,9 @@ export function startEngine(
   return {
     wake,
     refresh() {
-      movingUntil = performance.now() + MOVING_MS;
-      look();
+      wake();
+      surfaces = findSurfaces(surfaces, scene);
+      locate();
       surfaces.forEach(drawCover);
     },
     spray,
@@ -301,11 +325,12 @@ export function startEngine(
     },
     pause(next) {
       isPaused = next;
+      if (!next) forgive();
       lastFrame = lastCover = performance.now();
-      fpsStart = lastFrame + WARM_UP_MS; // what comes now says nothing about the speed of the scene
-      frames = 0;
+      speed.restart();
     },
     prepare() {
+      forgive();
       isFirstDue = true;
     },
     stop() {
@@ -315,18 +340,6 @@ export function startEngine(
       surfaces.forEach(({ canvas }) => canvas?.remove());
     },
   };
-
-  /** The pointer wipes snow and petals off the edges it crosses. */
-  function sweep(from: Point, to: Point): void {
-    const push = { x: Math.max(-320, Math.min(320, (to.x - from.x) * 9)), y: 0 };
-    for (const surface of obstacles) {
-      const { box, cover } = surface;
-      if (!box || !cover) continue;
-      const isNear = to.x > box.left && to.x < box.right && Math.abs(to.y - box.top) < BRUSH_REACH;
-      if (isNear) throwOff(cover.brush(to.x - box.left, push), surface);
-      if (isNear) drawCover(surface);
-    }
-  }
 }
 
 export const createFlows = (scene: Scene, amount: number): Particle[] =>

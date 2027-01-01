@@ -10,7 +10,7 @@ export interface City {
 }
 
 export type Size = 'small' | 'medium' | 'large';
-export type ClockStyle = 'bold' | 'center' | 'stacked' | 'card' | 'outline' | 'analog' | 'compact';
+type ClockStyle = 'bold' | 'center' | 'stacked' | 'card' | 'outline' | 'analog' | 'compact';
 export type ClockFont = 'inter' | 'nunito' | 'unbounded' | 'oswald' | 'playfair' | 'mono' | 'orbitron';
 export type HolidayId =
   'newYear' | 'valentine' | 'defender' | 'womensDay' | 'cosmonautics' | 'victory' | 'knowledge' | 'halloween';

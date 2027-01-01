@@ -1,5 +1,6 @@
 /** The tiles come in one after another when the launcher appears: after a start and on every return. */
-import { isRich } from '../../state/motion';
+import { wait } from '../../core/async';
+import { GLIDE, isRich } from '../../state/motion';
 
 const DURATION_MS = 440;
 const STAGGER_MS = 32;
@@ -11,8 +12,8 @@ const NAMES_FADE_MS = 300;
 
 let namesTimer = 0;
 
-/** Only what is a layer anyway moves, so the TV has nothing to paint. */
-export function bringTilesIn(screen: HTMLElement): void {
+/** Only what is a layer anyway moves, so the TV has nothing to paint. Done when the last tile has arrived. */
+export async function bringTilesIn(screen: HTMLElement): Promise<void> {
   if (!isRich()) return;
   const tiles = Array.from(screen.querySelectorAll('.tile')).slice(0, MAX_TILES);
   tiles.forEach((tile, i) => {
@@ -20,7 +21,7 @@ export function bringTilesIn(screen: HTMLElement): void {
     const options: KeyframeAnimationOptions = {
       duration: DURATION_MS,
       delay: i * STAGGER_MS,
-      easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+      easing: GLIDE,
       fill: 'backwards',
     };
     tile
@@ -35,4 +36,5 @@ export function bringTilesIn(screen: HTMLElement): void {
     screen.classList.replace('entering', 'entered');
     namesTimer = window.setTimeout(() => screen.classList.remove('entered'), NAMES_FADE_MS);
   }, NAMES_MS);
+  await wait(DURATION_MS + Math.max(0, tiles.length - 1) * STAGGER_MS);
 }

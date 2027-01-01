@@ -2,6 +2,8 @@
  * Bitmaps of the particles, drawn once: painting SVG on every frame would be slow.
  * They are ImageBitmaps, because a canvas is copied each time it is drawn on another one.
  */
+import { canvasOf } from '../../core/dom';
+
 const SPRITE_SIZE = 128;
 
 export interface Sprite {
@@ -30,8 +32,7 @@ export function paintSprite(
   paint: (context: CanvasRenderingContext2D) => void,
   target: Sprite = { image: null },
 ): Sprite {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
+  const canvas = canvasOf(size, size);
   const context = canvas.getContext('2d');
   if (!context) return target;
   paint(context);

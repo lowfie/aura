@@ -1,6 +1,7 @@
+import { wait } from '../../../core/async';
 import { blob, drawing, eyes, shape, stroke } from '../ink';
 import { PICTURES } from '../pictures';
-import { act, wait, type Figure } from './figure';
+import { act, type Figure } from './figure';
 
 const RED = { fill: '#ff5c7c', shade: '#d92350', line: '#8c1034' };
 const limb = (path: string) => stroke(path, RED.line, 6);

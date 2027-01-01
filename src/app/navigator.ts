@@ -39,6 +39,8 @@ const SLIDE_MS = 360;
 
 /** Where the highlight was on each screen. */
 const lastKey: Partial<Record<Screen, string>> = {};
+/** The screens that led to the current one. Empty on the main screen, which is the root. */
+let trail: Screen[] = [];
 /** Until the user does something, the highlight follows the first tile. */
 let isTouched = false;
 
@@ -79,6 +81,8 @@ export function goTo(screen: Screen, { stayOnTab = false, category }: GoOptions 
   }
   // Coming back from an app the TV also reports Home: nothing may be touched then that is in place already.
   if (screen !== currentScreen()) {
+    // A screen that was there already has been gone back to, so Back never leads in circles.
+    trail = trail.includes(screen) ? trail.slice(0, trail.indexOf(screen)) : [...trail, currentScreen()];
     showScreen(screen);
     watchSlide();
     markActiveTab(screen);
@@ -89,6 +93,13 @@ export function goTo(screen: Screen, { stayOnTab = false, category }: GoOptions 
 /** After the slide, unless the user has already come back. */
 function tidySettings(): void {
   if (currentScreen() !== 'settings') closeSettings();
+}
+
+/** Back to the screen before this one, to the place that was highlighted there. False on the main screen. */
+export function goToPrevious(): boolean {
+  const previous = trail[trail.length - 1];
+  if (previous) goTo(previous);
+  return !!previous;
 }
 
 /** The main screen from the top, as after the Home button. */

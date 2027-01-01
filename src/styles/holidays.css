@@ -21,6 +21,17 @@
 .undrawn .garland-glow {
   visibility: hidden;
 }
+/* A third of the work for a whole screen. They come when the rest is there; the delay is for painting them. */
+.garland,
+.holiday-figures {
+  transition: opacity 500ms ease-out 250ms;
+}
+.undrawn .garland,
+.undrawn ~ .main-screen .holiday-figures {
+  visibility: hidden;
+  opacity: 0.004;
+  transition: none;
+}
 
 .holiday-particles {
   position: absolute;

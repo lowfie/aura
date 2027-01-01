@@ -56,6 +56,10 @@ if (mock) {
       const launchPoints = mock.launchPoints.map((point) => ({ ...point, icon: `/demo/${point.id}.svg` }));
       return JSON.stringify({ returnValue: true, launchPoints });
     }
+    if (command.includes('/closeByAppId')) {
+      mock.running = mock.running.filter(({ id }) => !command.includes(`"${id}"`));
+      return JSON.stringify({ returnValue: true });
+    }
     if (command.includes('/running')) return JSON.stringify({ returnValue: true, running: mock.running });
     if (command.includes('/getAllInputStatus')) {
       const devices = mock.inputs.map(({ id, inputId, label, connected }) => ({

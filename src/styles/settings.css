@@ -142,6 +142,7 @@ nav {
 }
 
 .dot {
+  position: relative; /* or its ::after would cover the whole pane */
   width: 68px;
   height: 68px;
   border: 2px solid rgba(128, 128, 128, 0.35);
@@ -264,13 +265,19 @@ nav {
   inset: -11px; /* from inside the border */
   content: '';
 }
+/* Wider while highlighted: a trembling pointer between two of them must not switch to and fro. */
+.dot.focus {
+  z-index: 1;
+}
+.dot.focus::after {
+  inset: -15px;
+}
 
-/* Highlight; the .line rules also serve the menu */
+/* Highlight; the .line rules also serve the menu. A line does not grow: its text would be painted at every size. */
 .line.focus {
   background: var(--focus);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
   color: var(--on-focus);
-  transform: scale(1.03);
 }
 .line.danger.focus {
   color: var(--danger-focus);
@@ -288,9 +295,17 @@ nav {
 }
 
 .logo {
-  font-size: 110px;
-  font-weight: 300;
-  letter-spacing: -0.05em;
+  display: block;
+  width: 420px;
+  height: 162px;
+  margin: 0 0 28px -17px; /* the glow around the A is part of the picture */
+}
+[data-theme='light'] .logo.on-dark,
+.logo.on-light {
+  display: none;
+}
+[data-theme='light'] .logo.on-light {
+  display: block;
 }
 .about p {
   margin-top: 12px;
@@ -301,7 +316,10 @@ nav {
   transform: scale(0.99);
 }
 
-/* Another category comes in from the right. `translate` leaves the scroll position in `transform` alone. */
+/*
+ * Another category comes in from the right. `translate` leaves the scroll position in `transform` alone.
+ * It does not fade: that would take a buffer of the size of the pane, and twice as many frames.
+ */
 .pane-body.arriving {
   animation: arrive 260ms var(--glide);
 }
@@ -310,7 +328,6 @@ nav {
 }
 @keyframes arrive {
   from {
-    opacity: 0;
     translate: 28px 0;
   }
 }

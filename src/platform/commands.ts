@@ -1,6 +1,6 @@
 /** Things Aura asks the TV to do. Each resolves to whether the TV accepted. */
-import { HOMEBREW_CHANNEL_ID } from './homebrew';
-import { refreshTv } from './homeChooser';
+import { closeRunning, HOMEBREW_CHANNEL_ID } from './homebrew';
+import { markRunning, refreshTv, tv } from './homeChooser';
 
 const LAUNCH_URI = 'luna://com.webos.applicationManager/launch';
 export const TV_SETTINGS_APP = 'com.palm.app.settings';
@@ -36,7 +36,13 @@ export async function requestHome(): Promise<boolean> {
   return accepted;
 }
 
-export const closeApp = (id: string): Promise<boolean> => succeeds('closeApp', HomeChooser.closeApp({ id }));
+/** Home Chooser closes apps only for the chosen home screen; otherwise Homebrew Channel does it. */
+export async function closeApp(id: string): Promise<boolean> {
+  markRunning(id, false);
+  const isClosed = await succeeds('closeApp', tv.isHome ? HomeChooser.closeApp({ id }) : closeRunning(id));
+  if (!isClosed) markRunning(id, true);
+  return isClosed;
+}
 
 /** The TV asks the owner to confirm. */
 export const uninstallApp = (id: string): Promise<boolean> =>

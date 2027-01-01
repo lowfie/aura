@@ -25,7 +25,7 @@ export const COVER_BELOW = 30;
 
 const BRUSH_RADIUS = 38;
 
-export interface Edge {
+interface Edge {
   width: number;
   radius: number;
 }

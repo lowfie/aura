@@ -3,7 +3,7 @@
  * a TV needs a quarter of a second to paint it; this takes it a few milliseconds. All measures are
  * those of the 1920 x 1080 stage, see the styles of each part.
  */
-import { pictureOf, svgUrl, type Picture } from '../../core/images';
+import { svgUrl, type Picture } from '../../core/images';
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../../core/screen';
 import { clockTexts } from '../../features/clock';
 import { visibleInputs } from '../../features/devices';
@@ -13,17 +13,17 @@ import { BULBS, placeOf } from '../../features/holidays/garland';
 import { CLOCK_FONTS, clockLook } from '../../features/theme';
 import { glowOf } from '../../features/tiles/tile';
 import { drawShade } from '../../features/wallpaper/shade';
-import { cityName } from '../../features/weather/cities';
+import { shortCityName } from '../../features/weather/cities';
 import { describeWeather } from '../../features/weather/conditions';
 import { forecast } from '../../features/weather/forecast';
-import { degrees, SHOWN_DAYS, SHOWN_HOURS } from '../../features/weather/widget';
-import { locale, t } from '../../i18n';
-import { formatDate } from '../../i18n/dates';
+import { degrees, nextDays, nextHours } from '../../features/weather/widget';
+import { shortWeekday, t } from '../../i18n';
 import { appIcon } from '../../platform/appIcons';
 import { tv, type AppItem } from '../../platform/homeChooser';
 import { favoriteApps, orderedApps } from '../../state/layout';
 import { settings } from '../../state/settings';
-import { iconMarkup, type IconName } from '../../ui/icons';
+import type { IconName } from '../../ui/icons';
+import { createPen, type Box, type TextStyle } from './pen';
 
 const LEFT = 90;
 const RIGHT = STAGE_WIDTH - LEFT;
@@ -61,26 +61,7 @@ const THEMES = {
   },
 } as const;
 
-interface Box {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-interface TextStyle {
-  size: number;
-  weight?: number;
-  color?: string;
-  align?: CanvasTextAlign;
-  family?: string;
-  /** Space between the letters, in em like in CSS. */
-  gap?: string;
-  /** Longer texts are cut off. */
-  width?: number;
-}
-
-export interface SketchOptions {
+interface SketchOptions {
   screen: 'main' | 'apps';
   /** App to highlight on the apps screen. */
   appKey?: string;
@@ -94,8 +75,11 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
   const radius = RADIUS[settings.corners];
   const still = holidayStill();
 
-  const scale = context.canvas.height / STAGE_HEIGHT;
-  const picture = (url: string, height: number) => pictureOf(url, height * scale, onLoad);
+  const { picture, fillBox, shine, circle, drawIcon, text, textWidth, outline } = createPen(
+    context,
+    theme.text,
+    onLoad,
+  );
 
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
@@ -343,7 +327,7 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
     const now = degrees(data.temperature);
     const nowStyle: TextStyle = { size: isLine ? 46 : isBare ? 100 : 72, weight: 300, color };
     const notes: [string, TextStyle][] = [
-      [cityName(settings.city).split(',')[0], { size: 26, weight: 600, color }],
+      [shortCityName(), { size: 26, weight: 600, color }],
       [t(condition.text), { size: 22, color: dimmed }],
     ];
     if (!isLine) notes.push([`${t('feels')} ${degrees(data.feelsLike)}`, { size: 22, color: dimmed }]);
@@ -382,20 +366,18 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
     }
     const columns =
       style === 'full'
-        ? data.days.slice(1, 1 + SHOWN_DAYS).map((day) => ({
-            title: formatDate(new Date(`${day.date}T12:00`), locale(), { weekday: 'short' }),
+        ? nextDays(data).map((day) => ({
+            title: shortWeekday(day.date),
             icon: describeWeather(day.code).icon,
             value: day.max,
             note: degrees(day.min),
           }))
-        : SHOWN_HOURS.map((index) => data.hours[index])
-            .filter(Boolean)
-            .map((hour) => ({
-              title: hour.time,
-              icon: describeWeather(hour.code, hour.isDay).icon,
-              value: hour.temperature,
-              note: '',
-            }));
+        : nextHours(data).map((hour) => ({
+            title: hour.time,
+            icon: describeWeather(hour.code, hour.isDay).icon,
+            value: hour.temperature,
+            note: '',
+          }));
     columns.forEach(({ title, icon, value, note }, i) => {
       const at = box.x + 32 + ((i + 0.5) * (box.width - 64)) / columns.length;
       text(title, at, box.y + 172, { size: 22, color: dimmed, align: 'center' });
@@ -478,75 +460,10 @@ export function drawSketch(context: CanvasRenderingContext2D, { screen, appKey, 
     context.stroke();
   }
 
-  // ---- pen ----
-
   function panel(box: Box, corner: number, extraAlpha = 0): void {
     fillBox(box, corner, `rgba(${theme.panel}, ${theme.alpha[settings.opacity] + extraAlpha})`);
     shine(box, corner, theme.sheen);
     drawSnow(box, corner);
-  }
-
-  /** Light from above on glass and tiles. */
-  function shine(box: Box, corner: number, strength: number, height = 120): void {
-    const light = context.createLinearGradient(0, box.y, 0, box.y + height);
-    light.addColorStop(0, `rgba(255, 255, 255, ${strength})`);
-    light.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    fillBox(box, corner, light);
-  }
-
-  function fillBox({ x, y, width, height }: Box, corner: number, color: string | CanvasGradient): void {
-    const r = Math.min(corner, height / 2, width / 2);
-    context.beginPath();
-    context.moveTo(x + r, y);
-    context.arcTo(x + width, y, x + width, y + height, r);
-    context.arcTo(x + width, y + height, x, y + height, r);
-    context.arcTo(x, y + height, x, y, r);
-    context.arcTo(x, y, x + width, y, r);
-    context.fillStyle = color;
-    context.fill();
-  }
-
-  function circle(x: number, y: number, r: number, color: string): void {
-    context.beginPath();
-    context.arc(x, y, r, 0, Math.PI * 2);
-    context.fillStyle = color;
-    context.fill();
-  }
-
-  function drawIcon(name: IconName, x: number, y: number, size: number, color: string): void {
-    const art = picture(svgUrl(iconMarkup(name, color)), size);
-    if (art) context.drawImage(art.image, x - size / 2, y - size / 2, size, size);
-  }
-
-  function setFont({ size, weight = 500, family = 'Inter', align = 'left', gap = '0em' }: TextStyle): void {
-    context.font = `${weight} ${size}px '${family}', Inter, sans-serif`;
-    context.textAlign = align;
-    context.letterSpacing = `${parseFloat(gap) * size}px`;
-  }
-
-  function textWidth(content: string, style: TextStyle): number {
-    setFont(style);
-    return context.measureText(content).width;
-  }
-
-  function text(content: string, x: number, y: number, style: TextStyle): void {
-    setFont(style);
-    context.fillStyle = style.color ?? theme.text;
-    context.fillText(shorten(content, style.width), x, y);
-  }
-
-  function outline(content: string, x: number, y: number, style: TextStyle): void {
-    setFont(style);
-    context.strokeStyle = style.color ?? theme.text;
-    context.lineWidth = 5;
-    context.strokeText(content, x, y);
-  }
-
-  function shorten(content: string, width = Infinity): string {
-    if (context.measureText(content).width <= width) return content;
-    let length = content.length - 1;
-    while (length > 1 && context.measureText(`${content.slice(0, length)}…`).width > width) length--;
-    return `${content.slice(0, length)}…`;
   }
 }
 

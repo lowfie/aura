@@ -83,8 +83,7 @@ test('the small arrows work with the pointer, on lines and on rows of pictures',
 
 test('the settings are ready before they are opened, and stay ready', async () => {
   const other = await openLauncher();
-  await wait(1700);
-  assert.equal(await other.count('#settings .category'), 9);
+  await other.until(() => document.querySelectorAll('#settings .category').length === 9);
   await other.page.evaluate(() => (document.querySelector('#settings .sheet').isOld = true));
   await other.click('tab:settings');
   await wait(OPENING_MS);
@@ -191,6 +190,49 @@ test('city search', async () => {
   assert.equal(await tv.focusedKey(), 'city:0');
   await tv.press('Enter');
   assert.match((await tv.saved('settings')).city.name, /^Тверь/);
+});
+
+test('cities come while the name is typed, also those that the service knows only by a Latin name', async () => {
+  const other = await openLauncher();
+  await other.press('ArrowRight'); // until the first press the highlight does not stay
+  await other.click('tab:settings');
+  await other.click('category:catWeather');
+  await other.click('city-search');
+  const line = (index) => other.text(`#settings [data-focus="city:${index}"]`);
+  const typed = () => other.page.evaluate(() => document.querySelector('.search input').value);
+  const shows = (text) =>
+    other.page.waitForFunction((t) => document.querySelector('.pane').textContent.includes(t), {}, text);
+
+  await other.page.keyboard.type('мурманск', { delay: 30 });
+  await shows('Мурманские Ворота');
+  assert.equal(await line(0), 'Мурманск, Мурманская Область, Россия');
+  assert.equal(await other.focusedKey(), 'city-search');
+  assert.equal(await typed(), 'мурманск');
+  const { y, pane } = await other.page.evaluate(() => ({
+    y: document.querySelector('.search').getBoundingClientRect().y,
+    pane: document.querySelector('.pane').getBoundingClientRect().y,
+  }));
+  assert.ok(y - pane < 60, 'the keyboard of the TV leaves room only at the top');
+
+  await other.page.keyboard.type('юю');
+  await shows('Ничего не найдено');
+  assert.equal(await other.count('#settings [data-focus="city:0"]'), 0);
+  for (let i = 0; i < 2; i++) await other.page.keyboard.press('Backspace');
+  await shows('Мурманские Ворота');
+
+  // An arrow leads from the field to what was found.
+  await other.press('ArrowDown');
+  assert.equal(await other.focusedKey(), 'city:0');
+  await other.press('Enter');
+  assert.equal((await other.saved('settings')).city.lat, 68.98);
+
+  await other.click('tab:main');
+  await wait(700);
+  await other.click('tab:settings');
+  assert.equal(await typed(), '', 'the next time it starts anew');
+  assert.match(await line(0), /^Москва/);
+  assert.deepEqual(other.errors, []);
+  await other.close();
 });
 
 test('language and reset', async () => {

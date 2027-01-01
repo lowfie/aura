@@ -85,7 +85,8 @@ function onDown(event: MouseEvent): void {
   if (event.button !== 0) return;
   const element = focusableAt(event.target);
   showPress(element);
-  const tile = element?.classList.contains('tile') && !movingKey() ? element : null;
+  const isMovable = !movingKey() && !isMenuOpen() && element?.classList.contains('tile');
+  const tile = isMovable ? element : null;
   press = { x: event.clientX, y: event.clientY, tileKey: tile && focusKey(tile), isDragging: false };
   if (!tile) return;
   focus(tile, 'pointer');
@@ -161,7 +162,10 @@ function onClick(event: MouseEvent): void {
 function onContextMenu(event: MouseEvent): void {
   event.preventDefault();
   clearTimeout(holdTimer);
-  if (focusableAt(event.target)) openContextMenu();
+  const element = focusableAt(event.target);
+  if (!element || movingKey()) return;
+  focus(element, 'pointer');
+  openContextMenu();
 }
 
 /** Scrolls the page itself; the highlight then goes to what has come under the pointer. */

@@ -2,7 +2,6 @@
 import type { City, Settings } from '../../state/settings';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
-const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const TIMEOUT_MS = 12_000;
 const CURRENT = [
   'temperature_2m',
@@ -17,16 +16,16 @@ const CURRENT = [
   'pressure_msl',
   'visibility',
   'uv_index',
-];
+] as const;
+const HOURLY = ['temperature_2m', 'weather_code', 'is_day', 'precipitation_probability'] as const;
 const DAILY = [
   'weather_code',
   'temperature_2m_max',
   'temperature_2m_min',
-  'sunrise',
-  'sunset',
   'precipitation_sum',
   'precipitation_probability_max',
-];
+] as const;
+const DAILY_TIMES = ['sunrise', 'sunset'] as const;
 
 export interface ForecastDay {
   date: string;
@@ -72,42 +71,12 @@ export interface Forecast {
   hours: ForecastHour[];
 }
 
+/** The reply has a value, or a list of them, for everything that was asked for. */
 interface ForecastReply {
   utc_offset_seconds: number;
-  current: {
-    temperature_2m: number;
-    apparent_temperature: number;
-    weather_code: number;
-    is_day: number;
-    relative_humidity_2m: number;
-    wind_speed_10m: number;
-    wind_gusts_10m: number;
-    wind_direction_10m: number;
-    dew_point_2m: number;
-    pressure_msl: number;
-    visibility: number;
-    uv_index: number;
-  };
-  hourly: {
-    time: string[];
-    temperature_2m: number[];
-    weather_code: number[];
-    is_day: number[];
-    precipitation_probability: number[];
-  };
-  daily: {
-    time: string[];
-    weather_code: number[];
-    temperature_2m_max: number[];
-    temperature_2m_min: number[];
-    sunrise: string[];
-    sunset: string[];
-    precipitation_sum: number[];
-    precipitation_probability_max: number[];
-  };
-}
-interface GeocodingReply {
-  results?: { name: string; admin1?: string; country?: string; latitude: number; longitude: number }[];
+  current: Record<(typeof CURRENT)[number], number>;
+  hourly: Record<(typeof HOURLY)[number], number[]> & { time: string[] };
+  daily: Record<(typeof DAILY)[number], number[]> & Record<'time' | (typeof DAILY_TIMES)[number], string[]>;
 }
 
 export async function fetchForecast(city: City, units: Settings['units']): Promise<Forecast> {
@@ -115,8 +84,8 @@ export async function fetchForecast(city: City, units: Settings['units']): Promi
     latitude: city.lat,
     longitude: city.lon,
     current: CURRENT.join(),
-    hourly: 'temperature_2m,weather_code,is_day,precipitation_probability',
-    daily: DAILY.join(),
+    hourly: HOURLY.join(),
+    daily: [...DAILY, ...DAILY_TIMES].join(),
     forecast_hours: 14,
     forecast_days: 10,
     timezone: 'auto',
@@ -158,19 +127,10 @@ export async function fetchForecast(city: City, units: Settings['units']): Promi
   };
 }
 
-export async function searchCities(name: string, language: Settings['lang']): Promise<City[]> {
-  const { results = [] } = await getJson<GeocodingReply>(GEOCODING_URL, { name, language, count: 6 });
-  return results.map((place) => ({
-    name: [place.name, place.admin1 !== place.name && place.admin1, place.country].filter(Boolean).join(', '),
-    lat: place.latitude,
-    lon: place.longitude,
-  }));
-}
-
 /** 2026-12-31T08:59 -> 08:59 */
 const timeOf = (dateTime: string): string => dateTime.slice(11);
 
-async function getJson<T>(url: string, parameters: Record<string, string | number>): Promise<T> {
+export async function getJson<T>(url: string, parameters: Record<string, string | number>): Promise<T> {
   const query = new URLSearchParams(Object.entries(parameters).map(([key, value]) => [key, String(value)]));
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);

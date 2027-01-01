@@ -1,6 +1,7 @@
+import { wait } from '../../../core/async';
 import { blob, dot, drawing, shape, stroke } from '../ink';
 import { PICTURES } from '../pictures';
-import { act, repeat, wait, type Figure } from './figure';
+import { act, repeat, type Figure } from './figure';
 
 const GREEN = { fill: '#7fae6a', shade: '#54834a', line: '#2a4a2b' };
 const RED = { fill: '#ff5b5b', shade: '#cf2c3e', line: '#7d1526' };

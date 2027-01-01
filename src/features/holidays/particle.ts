@@ -41,40 +41,48 @@ const MELTING_SECONDS = 0.9;
 export const random = ([min, max]: readonly [number, number]): number => min + Math.random() * (max - min);
 export const pick = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 
+/** One that neither moves nor ends. */
+const AT_REST = {
+  speedX: 0,
+  speedY: 0,
+  pushX: 0,
+  pushY: 0,
+  angle: 0,
+  spin: 0,
+  life: Infinity,
+  fadeSeconds: 0.5,
+  weight: 0,
+  growth: 0,
+  behindUntil: 0,
+};
+
 export function flowParticle(flow: Flow, x: number, y: number): Particle {
   // Near ones are both larger and faster, which gives the scene its depth.
   const nearness = Math.random();
   const by = ([min, max]: readonly [number, number]) => min + (max - min) * nearness;
   return {
+    ...AT_REST,
     behaviour: flow.behaviour,
     drawing: pick(flow.drawings),
     x,
     y,
     speedX: random(flow.speedX),
     speedY: flow.behaviour === 'bounce' ? random(flow.speedY) : by(flow.speedY),
-    pushX: 0,
-    pushY: 0,
     size: by(flow.size),
     opacity: by(flow.opacity),
     angle: flow.isSpinning ? random([0, Math.PI * 2]) : 0,
     spin: flow.isSpinning ? random([-0.9, 0.9]) : 0,
-    life: Infinity,
-    fadeSeconds: 0.5,
-    weight: 0,
-    growth: 0,
-    behindUntil: 0,
   };
 }
 
 /** A particle that flies off, falls and fades. */
 export function loose(drawing: string, { x, y }: Point, push: Point, size: number, angle = 0): Particle {
   return {
+    ...AT_REST,
     behaviour: 'pass',
     drawing,
     x,
     y,
-    speedX: 0,
-    speedY: 0,
     pushX: push.x,
     pushY: push.y,
     size,
@@ -82,10 +90,7 @@ export function loose(drawing: string, { x, y }: Point, push: Point, size: numbe
     angle,
     spin: random([-3, 3]),
     life: random([0.9, 1.6]),
-    fadeSeconds: 0.5,
     weight: 1,
-    growth: 0,
-    behindUntil: 0,
   };
 }
 

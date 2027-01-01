@@ -38,6 +38,8 @@ export const readInputs = async (): Promise<HomeChooser.Input[]> =>
     params: {},
   }));
 
+export const closeRunning = async (id: string): Promise<unknown> => ask(`${APPS_URI}/closeByAppId`, { id });
+
 /** A picture of another app, as a data URL. */
 export async function readPicture(path: string): Promise<string> {
   const { stdoutBytes } = await execute(`cat ${quote(path)}`);
@@ -45,8 +47,8 @@ export async function readPicture(path: string): Promise<string> {
 }
 
 /** One question to a service of the TV. */
-async function ask<T>(uri: string): Promise<T> {
-  const { stdoutString = '' } = await execute(`luna-send -n 1 ${quote(uri)} '{}'`);
+async function ask<T>(uri: string, parameters: object = {}): Promise<T> {
+  const { stdoutString = '' } = await execute(`luna-send -n 1 ${quote(uri)} ${quote(JSON.stringify(parameters))}`);
   const reply = JSON.parse(stdoutString) as T & { returnValue?: boolean; errorText?: string };
   if (reply.returnValue !== true) throw new Error(reply.errorText ?? `${uri} refused`);
   return reply;

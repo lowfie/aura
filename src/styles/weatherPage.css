@@ -31,12 +31,10 @@
   opacity: 1;
 }
 
-/* Text on glass needs a calm background: the main screen makes room, the wallpaper and the snow stay. */
-.main-screen {
-  transition:
-    transform 300ms var(--glide, ease),
-    opacity 220ms ease;
-}
+/*
+ * Text on glass needs a calm background: the main screen makes room, the wallpaper and the snow stay.
+ * It goes at once, since to fade it would take a buffer of the size of the screen.
+ */
 .behind .main-screen {
   opacity: 0;
 }
@@ -74,7 +72,7 @@
 @keyframes part-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 36px, 0) scale(0.97);
+    transform: translate3d(0, 36px, 0); /* no scale, or its text would be painted at every size */
   }
 }
 

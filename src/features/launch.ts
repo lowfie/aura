@@ -1,10 +1,12 @@
-import { t } from '../i18n';
+import { wait } from '../core/async';
 import { createSignal } from '../core/signal';
+import { t } from '../i18n';
 import { launchApp, TV_SETTINGS_APP } from '../platform/commands';
 import { isDemo } from '../platform/demo';
+import { cameToFront } from '../platform/homeChooser';
+import { isMoving } from '../state/motion';
 import { toast } from '../ui/toast';
 import { setCovered } from './wallpaper/player';
-import { isMoving } from '../state/motion';
 
 interface Target {
   id: string;
@@ -43,13 +45,12 @@ export async function launch(target: Target, tile?: HTMLElement): Promise<void> 
   const accepted = await Promise.race([launchApp(target.id, target.params), wait(ANSWER_MS).then(() => false)]);
   if (id !== launchId) return;
 
+  if (accepted) cameToFront.emit(target.id);
   if (!accepted) toast(`${t('launchFailed')}: ${target.title}`);
   else if (isDemo) toast(`${t('demoLaunch')} «${target.title}»`);
   clearTimeout(returnTimer);
   returnTimer = window.setTimeout(stay, accepted ? RETURN_MS : 0);
 }
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** No app has come. */
 function stay(): void {

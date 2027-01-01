@@ -1,9 +1,10 @@
 /** App icons, read through Home Chooser or Homebrew Channel because a web app cannot open other apps' files. */
+import { canvasOf } from '../core/dom';
 import { createSignal } from '../core/signal';
 import { readPicture } from './homebrew';
 import type { AppItem } from './homeChooser';
 
-export interface AppIcon {
+interface AppIcon {
   url: string;
   /** The colour of the icon's edges when they are even, so that a tile can continue it. */
   edgeColor: string | null;
@@ -143,9 +144,7 @@ function shortUrl(dataUrl: string): string {
 const SAMPLE = 24;
 
 function readColors(image: HTMLImageElement): Pick<AppIcon, 'edgeColor' | 'glowColor'> {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = SAMPLE;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
+  const context = canvasOf(SAMPLE, SAMPLE).getContext('2d', { willReadFrequently: true });
   if (!context) return { edgeColor: null, glowColor: null };
   context.drawImage(image, 0, 0, SAMPLE, SAMPLE);
   const { data } = context.getImageData(0, 0, SAMPLE, SAMPLE);

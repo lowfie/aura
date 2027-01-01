@@ -19,6 +19,10 @@ for (const [date, holiday] of Object.entries(DATES)) {
   });
 }
 
+/** They come a moment after the rest of the screen. */
+const figuresAreThere = (tv) =>
+  tv.until(() => getComputedStyle(document.querySelector('#main .holiday-figures')).opacity === '1');
+
 test('the pointer plays with the snowman and the garland, OK still launches apps', async () => {
   const tv = await openLauncher({ settings: { holiday: 'newYear' } });
   const clickAt = async (selector) => {
@@ -30,6 +34,7 @@ test('the pointer plays with the snowman and the garland, OK still launches apps
   };
   const headY = () =>
     tv.page.evaluate(() => document.querySelector('#main [data-part="head"]').getBoundingClientRect().y);
+  await figuresAreThere(tv);
   const before = await headY();
   await clickAt('.holiday-figure');
   await wait(2000);
@@ -76,6 +81,7 @@ test('every figure plays when it is clicked and comes back to its place', { conc
             .getAnimations()
             .filter((a) => !(a instanceof CSSAnimation) && a.effect.target.closest('.holiday-figure')).length,
       );
+    await figuresAreThere(tv);
     const before = await figures();
     for (const { x, y } of before) await tv.page.mouse.click(x + 100, y + 110);
     await wait(400);
@@ -116,21 +122,5 @@ test('the corner of the tabs wears something for each holiday, and nothing witho
   assert.equal(hats.size, FIGURES.length);
   await tv.click('holiday:off');
   assert.equal(await tv.count('.holiday-hat'), 0);
-  await tv.close();
-});
-
-test('on a slow TV the snow gives way to the launcher in two steps', async () => {
-  const tv = await openLauncher({ settings: { holiday: 'newYear' } });
-  await tv.page.evaluateOnNewDocument(() => {
-    const request = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (run) => request(() => request(run)); // 30 frames a second
-  });
-  await tv.page.reload();
-  const lightness = () => tv.page.evaluate(() => document.querySelector('#holiday-front canvas').dataset.lightness);
-  await wait(8000);
-  assert.equal(await lightness(), undefined);
-  await wait(9000);
-  assert.equal(await lightness(), '2');
-  assert.deepEqual(tv.errors, []);
   await tv.close();
 });

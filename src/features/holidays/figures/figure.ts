@@ -45,8 +45,6 @@ export interface Figure {
   play: (actor: Actor) => Promise<void>;
 }
 
-export const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
 /**
  * Runs an animation to its end. It leaves no trace: the last frame should be the resting position.
  * The easing is for every step between two frames; a frame can have its own.

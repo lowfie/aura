@@ -2,6 +2,8 @@
  * Pictures for drawing on a small canvas. Each is painted once at the size it is needed in: an SVG or
  * a large icon would otherwise be painted from its source with every drawing.
  */
+import { canvasOf } from './dom';
+
 export interface Picture {
   image: ImageBitmap;
   /** Width divided by height. */
@@ -35,9 +37,7 @@ async function load(url: string, height: number): Promise<Picture | null> {
     return null; // a broken icon
   }
   const ratio = source.naturalWidth / source.naturalHeight || 1;
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(height * ratio));
-  canvas.height = height;
+  const canvas = canvasOf(Math.max(1, Math.round(height * ratio)), height);
   const context = canvas.getContext('2d');
   if (!context) return null;
   context.imageSmoothingQuality = 'high';

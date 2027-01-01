@@ -1,5 +1,5 @@
 /** Lights along the top edge of the screen. The bulbs are elements, their glow is drawn by the engine. */
-import { h } from '../../core/dom';
+import { canvasOf, h } from '../../core/dom';
 import { STAGE_WIDTH as WIDTH } from '../../core/screen';
 import { paintSprite, type Sprite } from './sprites';
 
@@ -51,10 +51,7 @@ export function createGarland(colors: string[], { isStill = false } = {}): Garla
 
   if (isStill) return { element, drawGlow: () => {} };
 
-  const canvas = document.createElement('canvas');
-  canvas.className = 'garland-glow';
-  canvas.width = WIDTH * GLOW_RESOLUTION;
-  canvas.height = GLOW_HEIGHT * GLOW_RESOLUTION;
+  const canvas = canvasOf(WIDTH * GLOW_RESOLUTION, GLOW_HEIGHT * GLOW_RESOLUTION, 'garland-glow');
   element.prepend(canvas);
   const context = canvas.getContext('2d');
   const glows = colors.map(glow);

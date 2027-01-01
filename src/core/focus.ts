@@ -7,7 +7,7 @@ import { createSignal } from './signal';
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
 /** Arrows stay inside a zone; only the two settings columns are linked to each other. */
-export type Zone = 'bar' | 'content' | 'categories' | 'pane' | 'menu';
+type Zone = 'bar' | 'content' | 'categories' | 'pane' | 'menu';
 const LINKED_ZONES: Zone[] = ['categories', 'pane'];
 
 export const FOCUSED_CLASS = 'focus';

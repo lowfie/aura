@@ -6,9 +6,9 @@ import {
   PHOTOS,
   type Wallpaper,
 } from '../../../features/wallpaper/catalog';
-import { t, type TextKey } from '../../../i18n';
+import type { TextKey } from '../../../i18n';
 import { icon } from '../../../ui/icons';
-import { choice, control, named, setter, strip } from '../controls';
+import { choice, control, labelled, named, setter, strip } from '../controls';
 import type { Pane } from './pane';
 
 export const wallpaperPane: Pane = {
@@ -18,11 +18,7 @@ export const wallpaperPane: Pane = {
     gallery('photos', PHOTOS),
     gallery('live', LIVE),
     gallery('gradients', GRADIENTS),
-    choice('dim', 'dim', [
-      ['small', t('opLow')],
-      ['medium', t('opMid')],
-      ['large', t('opHigh')],
-    ]),
+    choice('dim', 'dim', labelled({ small: 'opLow', medium: 'opMid', large: 'opHigh' })),
     choice('rotate', 'rotate', named('off', 'hourly', 'daily')),
   ],
 };

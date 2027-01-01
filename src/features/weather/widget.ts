@@ -1,21 +1,21 @@
 import { h } from '../../core/dom';
 import { focusable } from '../../core/focus';
-import { locale, t, type TextKey } from '../../i18n';
-import { formatDate } from '../../i18n/dates';
+import { shortWeekday, t, type TextKey } from '../../i18n';
 import { settings, type WeatherStyle } from '../../state/settings';
 import { icon } from '../../ui/icons';
-import { cityName } from './cities';
+import { shortCityName } from './cities';
 import { describeWeather } from './conditions';
 import { forecast } from './forecast';
-import type { Forecast } from './openMeteo';
+import type { Forecast, ForecastDay, ForecastHour } from './openMeteo';
 
 /** OK on the widget opens the page with the details: see page.ts. */
 export const WEATHER_KEY = 'weather';
-/** Hours ahead shown by the hourly style. */
-export const SHOWN_HOURS = [1, 3, 5, 7, 9];
 
-/** Days ahead shown by the daily style. */
-export const SHOWN_DAYS = 4;
+/** What the hourly style shows: every other hour from the next one on. */
+export const nextHours = ({ hours }: Forecast): ForecastHour[] => hours.slice(1, 10).filter((_, i) => i % 2 === 0);
+
+/** What the daily style shows: the days after today. */
+export const nextDays = ({ days }: Forecast): ForecastDay[] => days.slice(1, 5);
 
 /** What each style adds below the current weather. */
 const DETAILS: Record<WeatherStyle, (data: Forecast) => HTMLElement | null> = {
@@ -46,45 +46,29 @@ function currentWeather(data: Forecast, withFeelsLike: boolean): HTMLElement {
     h('div.temperature', degrees(data.temperature)),
     h(
       'div',
-      h('div.place', cityName(settings.city).split(',')[0]),
+      h('div.place', shortCityName()),
       h('div.dimmed', t(condition.text)),
       withFeelsLike && h('div.dimmed', `${t('feels')} ${degrees(data.feelsLike)}`),
     ),
   );
 }
 
-function dailyRow({ days }: Forecast): HTMLElement {
-  const weekday = (date: string) => formatDate(new Date(`${date}T12:00`), locale(), { weekday: 'short' });
-  return h(
-    'div.weather-row',
-    ...days
-      .slice(1, 1 + SHOWN_DAYS)
-      .map((day) =>
-        h(
-          'div',
-          h('span.dimmed', weekday(day.date)),
-          icon(describeWeather(day.code).icon),
-          h('span', degrees(day.max)),
-          h('span.dimmed', degrees(day.min)),
-        ),
-      ),
-  );
+function dailyRow(data: Forecast): HTMLElement {
+  const day = ({ date, code, max, min }: ForecastDay) =>
+    h(
+      'div',
+      h('span.dimmed', shortWeekday(date)),
+      icon(describeWeather(code).icon),
+      h('span', degrees(max)),
+      h('span.dimmed', degrees(min)),
+    );
+  return h('div.weather-row', ...nextDays(data).map(day));
 }
 
-function hourlyRow({ hours }: Forecast): HTMLElement {
-  return h(
-    'div.weather-row',
-    ...SHOWN_HOURS.map((index) => hours[index])
-      .filter(Boolean)
-      .map((hour) =>
-        h(
-          'div',
-          h('span.dimmed', hour.time),
-          icon(describeWeather(hour.code, hour.isDay).icon),
-          h('span', degrees(hour.temperature)),
-        ),
-      ),
-  );
+function hourlyRow(data: Forecast): HTMLElement {
+  const hour = ({ time, code, isDay, temperature }: ForecastHour) =>
+    h('div', h('span.dimmed', time), icon(describeWeather(code, isDay).icon), h('span', degrees(temperature)));
+  return h('div.weather-row', ...nextHours(data).map(hour));
 }
 
 function factsTable(data: Forecast): HTMLElement {

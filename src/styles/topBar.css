@@ -43,7 +43,12 @@
   color: var(--text);
 }
 .tab.focus {
+  z-index: 1;
   color: var(--on-focus);
+}
+/* Wider while highlighted: a trembling pointer between two buttons must not switch to and fro. */
+.tab.focus::after {
+  inset: -10px -9px;
 }
 
 /*

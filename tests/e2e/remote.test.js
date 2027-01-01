@@ -17,12 +17,9 @@ const favorites = async (tv) => (await tv.saved('layout')).favorites;
 
 // Each has a browser of its own, so they need not wait for each other.
 describe('remote', { concurrency: 3 }, () => {
-  check('Back goes between the first tile and the top bar; the settings are around its end', async (tv) => {
-    await tv.press('Escape');
-    assert.equal(await tv.focusedKey(), 'tab:main');
-    await tv.press('Escape');
-    assert.equal(await tv.focusedKey(), 'youtube_default');
-    await tv.press('Escape');
+  check('the top bar is a ring: the settings are to the left of its first tab', async (tv) => {
+    await tv.pressUntil('ArrowUp', 'bar:');
+    await tv.pressUntil('ArrowLeft', 'tab:main');
     await tv.press('ArrowLeft');
     assert.equal(await tv.focusedKey(), 'tab:settings');
     assert.equal(await tv.screen(), 'main');

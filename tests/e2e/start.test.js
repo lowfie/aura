@@ -59,6 +59,34 @@ test('the launcher is covered until it is painted, and again while it is away', 
   await tv.close();
 });
 
+test('on the way back the wallpaper is there first, and gone when the launcher is open', async () => {
+  const tv = await openLauncher();
+  await wait(800);
+  const steps = await tv.page.evaluate(async () => {
+    const setHidden = (value) => {
+      Object.defineProperty(document, 'hidden', { value, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const look = () => ({
+      hasWallpaper: document.querySelector('#cover-picture.on') !== null,
+      isOpen: document.querySelector('#cover').classList.contains('off'),
+    });
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    setHidden(true);
+    const away = look();
+    setHidden(false);
+    const atOnce = look();
+    await pause(2000);
+    return { away, atOnce, later: look(), pictures: document.querySelectorAll('#cover-picture').length };
+  });
+  assert.deepEqual(steps.away, { hasWallpaper: false, isOpen: false });
+  assert.deepEqual(steps.atOnce, { hasWallpaper: true, isOpen: false });
+  assert.deepEqual(steps.later, { hasWallpaper: false, isOpen: true });
+  assert.equal(steps.pictures, 0);
+  assert.deepEqual(tv.errors, []);
+  await tv.close();
+});
+
 test('the launcher opens even when Home Chooser is missing', async () => {
   const tv = await openLauncher({ query: '?hcmock=absent' });
   await wait(3000);
@@ -128,3 +156,25 @@ for (const [motion, isMoving] of [
     await tv.close();
   });
 }
+
+test('the light patch fits its tab even if the font comes late', async () => {
+  const tv = await openLauncher();
+  const session = await tv.page.createCDPSession();
+  await session.send('Network.enable');
+  await session.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await session.send('Fetch.enable', { patterns: [{ urlPattern: '*.woff2' }] });
+  session.on('Fetch.requestPaused', ({ requestId }) =>
+    setTimeout(() => session.send('Fetch.continueRequest', { requestId }), 1000),
+  );
+  const widths = () =>
+    tv.page.evaluate(() => ['.tab.active', '.tab-thumb.on'].map((s) => document.querySelector(s).offsetWidth));
+  const loaded = tv.page.reload(); // ends when the font is there
+  await wait(700);
+  const [early] = await widths();
+  await loaded;
+  await wait(700);
+  const [tab, thumb] = await widths();
+  assert.notEqual(tab, early, 'the font was there from the start, so nothing was checked');
+  assert.equal(thumb, tab);
+  await tv.close();
+});

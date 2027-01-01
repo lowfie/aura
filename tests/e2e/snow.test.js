@@ -60,7 +60,8 @@ for (const way of ['webgl', '2d']) {
     const first = await bright();
     await wait(600);
     const second = new Set(await bright());
-    assert.ok(first.length > 30, `${first.length} bright points`);
+    // From 20 to 110 by chance; without snow there are none.
+    assert.ok(first.length > 10, `${first.length} bright points`);
     assert.ok(first.filter((point) => second.has(point)).length < first.length * 0.3, 'they have moved');
     assert.deepEqual(tv.errors, []);
     await tv.close();

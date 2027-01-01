@@ -10,7 +10,10 @@ import { settings } from './settings';
  * rich: also falling snow, flowing wallpapers, tiles that come in one by one.
  * calm: slides and the highlight. reduced: nothing.
  */
-export type Motion = 'rich' | 'calm' | 'reduced';
+type Motion = 'rich' | 'calm' | 'reduced';
+
+/** Glides to a stop: the same curve as --glide in theme.css. */
+export const GLIDE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
 let pace: Motion = isOldTv ? 'calm' : 'rich';
 

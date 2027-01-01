@@ -1,8 +1,7 @@
 import { h } from '../../../core/dom';
 import { CLOCK_FONTS } from '../../../features/theme';
-import { t } from '../../../i18n';
 import type { ClockFont } from '../../../state/settings';
-import { choice, flag, named } from '../controls';
+import { choice, flag, labelled, named } from '../controls';
 import type { Pane } from './pane';
 
 const FONT_SAMPLE = '12:45';
@@ -27,11 +26,7 @@ export const clockPane: Pane = {
     ),
     choice('weight', 'clockWeight', named('thin', 'regular', 'heavy')),
     choice('size', 'clockSize', named('small', 'medium', 'large')),
-    choice('clockColor', 'clockColor', [
-      ['white', t('white')],
-      ['accent', t('byAccent')],
-      ['black', t('black')],
-    ]),
+    choice('clockColor', 'clockColor', labelled({ white: 'white', accent: 'byAccent', black: 'black' })),
   ],
 };
 

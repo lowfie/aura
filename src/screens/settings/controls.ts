@@ -68,6 +68,10 @@ export function choice<K extends SimpleName>(title: TextKey, name: K, options: O
 /** For values that are text keys themselves. */
 export const named = <T extends TextKey>(...values: T[]): [T, string][] => values.map((value) => [value, t(value)]);
 
+/** For values whose text has a key of its own. */
+export const labelled = <T extends string>(labels: Record<T, TextKey>): [T, string][] =>
+  (Object.entries(labels) as [T, TextKey][]).map(([value, key]) => [value, t(key)]);
+
 export const switchMark = (isOn: boolean): HTMLElement => h(isOn ? 'div.switch.on' : 'div.switch', h('i'));
 
 type FlagName = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];

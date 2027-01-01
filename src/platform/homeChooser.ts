@@ -33,9 +33,9 @@ export interface InputItem {
 }
 
 /** What is missing in Home Chooser for the Home button; each one is also a text key. */
-export type HomeProblem = 'noHC' | 'noRoot' | 'noPerm';
+type HomeProblem = 'noHC' | 'noRoot' | 'noPerm';
 /** Neither Home Chooser nor Homebrew Channel tells which apps there are; also a text key. */
-export type Problem = 'noApps';
+type Problem = 'noApps';
 
 export const tv = {
   /** The first answer has arrived, good or bad. */
@@ -48,6 +48,14 @@ export const tv = {
   running: new Set<string>(),
 };
 export const tvChanged = createSignal();
+/** Only which apps run has changed. The TV starts and stops some by itself all the time. */
+export const runningChanged = createSignal();
+
+/** The id of an app or input that is in front now: told by Home Chooser, or opened by Aura itself. */
+export const cameToFront = createSignal<string>();
+
+export const appByKey = (key: string): AppItem | undefined => tv.apps.find((app) => app.key === key);
+export const inputByKey = (key: string): InputItem | undefined => tv.inputs.find((input) => input.key === key);
 
 const MIN_API_LEVEL = 2;
 const RETRY_MS = 5000;
@@ -120,14 +128,24 @@ function setRunning(running: HomeChooser.RunningApp[]): void {
   tv.running = new Set(running.map((app) => app.id ?? ''));
 }
 
+/** What Aura has just done to an app; the TV itself tells of it only later. */
+export function markRunning(id: string, isRunning: boolean): void {
+  changed(() => (isRunning ? tv.running.add(id) : tv.running.delete(id)));
+}
+
 let announced = '';
+let announcedRunning = '';
 
 /** The TV repeats itself a lot; only real changes are worth a redraw. */
 function announce(): void {
-  const state = JSON.stringify({ ...tv, running: [...tv.running] });
-  if (state === announced) return;
+  const state = JSON.stringify({ ...tv, running: null });
+  const running = tv.apps.filter((app) => tv.running.has(app.id)).map((app) => app.key);
+  const isNews = state !== announced;
+  const isOtherRunning = running.join() !== announcedRunning;
   announced = state;
-  tvChanged.emit();
+  announcedRunning = running.join();
+  if (isNews) tvChanged.emit();
+  else if (isOtherRunning) runningChanged.emit();
 }
 
 function findHomeProblem(info: HomeChooser.GetInfoResult): HomeProblem | null {
@@ -160,9 +178,12 @@ function subscribeToLists(): void {
   keepSubscribed('listRunning', (onEnd) =>
     HomeChooser.subscribe('listRunning', null, ({ running }) => changed(() => setRunning(running)), onEnd),
   );
+  keepSubscribed('getForegroundApp', (onEnd) =>
+    HomeChooser.subscribe('getForegroundApp', null, ({ appId }) => cameToFront.emit(appId), onEnd),
+  );
 }
 
-function changed(change: () => void): void {
+function changed(change: () => unknown): void {
   change();
   announce();
 }

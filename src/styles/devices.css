@@ -10,6 +10,7 @@
 }
 
 .device {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -46,7 +47,6 @@
   gap: 12px;
 }
 .style-cards .device {
-  position: relative;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
@@ -71,4 +71,11 @@
   background: var(--focus);
   color: var(--on-focus);
   opacity: 1;
+  z-index: 1;
+}
+/* Wider while highlighted: a trembling pointer between two of them must not switch to and fro. */
+.device.focus::after {
+  position: absolute;
+  inset: -6px;
+  content: '';
 }

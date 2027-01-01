@@ -6,6 +6,7 @@
  * it is on the disk. Of two copies the one with the higher revision counts; the clock cannot tell,
  * because right after start the TV does not know the time yet.
  */
+import { within } from './async';
 import { createSignal } from './signal';
 
 const PREFIX = 'aura.';
@@ -66,15 +67,14 @@ const checked = new Promise<IDBDatabase | null>((resolve) => (finishCheck = reso
 export async function checkSaved(): Promise<void> {
   let database: IDBDatabase | null = null;
   try {
-    const late = new Promise<never>((_, reject) => setTimeout(reject, CHECK_MS, new Error('no answer')));
-    database = await Promise.race([openDatabase(), late]);
-    const copies = await Promise.race([Promise.all(DURABLE.map((key) => get(database!, key))), late]);
+    const opened = (database = await within(CHECK_MS, openDatabase()));
+    const copies = await within(CHECK_MS, Promise.all(DURABLE.map((key) => get(opened, key))));
     const restored = DURABLE.filter((key, i) => restore(key, copies[i]));
     if (restored.length) savedRestored.emit();
     for (const [i, key] of DURABLE.entries()) {
       const isBehind = (copies[i]?.revision ?? -1) < revisionOf(key);
       if (isBehind && localStorage.getItem(PREFIX + key)) {
-        void put(database, key, { revision: revisionOf(key), value: load(key) });
+        void put(opened, key, { revision: revisionOf(key), value: load(key) });
       }
     }
   } catch (error) {

@@ -1,6 +1,7 @@
+import { wait } from '../../../core/async';
 import { blob, drawing, shape, stroke, type Paint } from '../ink';
 import { PICTURES } from '../pictures';
-import { act, wait, type Figure, type Part } from './figure';
+import { act, type Figure, type Part } from './figure';
 
 const LEAF = { fill: '#6cc46f', shade: '#3c9150', line: '#1d5a33' };
 const VASE = { fill: '#8fd0ff', shade: '#4f9be0', line: '#1f5794' };

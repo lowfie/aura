@@ -3,13 +3,14 @@
  * each other. All of it is one tiny picture that the TV stretches. As layers of their own the spots covered the
  * screen five times over on every frame, and filling a 4K screen is what a TV is slowest at.
  */
-import { h } from '../../core/dom';
+import { canvasOf } from '../../core/dom';
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../../core/screen';
 import { drawShade } from './shade';
 
 /** A sixth of the layout; the spots are so soft that nobody can tell. */
 const SCALE = 1 / 6;
-const WIDTH = 1920 * SCALE;
-const HEIGHT = 1080 * SCALE;
+const WIDTH = STAGE_WIDTH * SCALE;
+const HEIGHT = STAGE_HEIGHT * SCALE;
 /** The colours move slowly: more pictures a second would look the same. */
 const FRAME_MS = 50;
 /** While the highlight moves the colours wait: nobody looks at them then, and the tiles get all the power. */
@@ -68,9 +69,7 @@ export interface Flow {
 }
 
 export function startFlow(base: string, colors: string[]): Flow {
-  const canvas = h('canvas.photo.flow') as HTMLCanvasElement;
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  const canvas = canvasOf(WIDTH, HEIGHT, 'photo flow');
   const context = canvas.getContext('2d', { alpha: false });
   const spots = colors.map(spot);
   let isPaused = false;
@@ -120,8 +119,7 @@ export function startFlow(base: string, colors: string[]): Flow {
 }
 
 function spot(color: string): HTMLCanvasElement {
-  const sprite = document.createElement('canvas');
-  sprite.width = sprite.height = SPRITE;
+  const sprite = canvasOf(SPRITE, SPRITE);
   const context = sprite.getContext('2d');
   if (!context) return sprite;
   const middle = SPRITE / 2;
