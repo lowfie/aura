@@ -58,6 +58,25 @@
   transition: none;
 }
 
+/*
+ * A window of the full size takes the place of the main screen: text on glass needs a calm background. The wallpaper
+ * and the snow stay. The screen waits at the side, or the TV would throw it away and paint it while the window closes.
+ * Not by its transform, which would slide.
+ */
+.behind .main-screen {
+  right: 1900px;
+  left: -1900px;
+}
+/* It comes back when the text of the window has gone: text on text would be a mess, and both at once too much for the TV. */
+[data-motion='rich'][data-window]:not(.behind) .main-screen {
+  animation: main-back 200ms ease-out 150ms backwards;
+}
+@keyframes main-back {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Main screen */
 header {
   display: flex;

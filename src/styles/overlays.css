@@ -9,34 +9,46 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: var(--menu-veil);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 260ms ease;
-}
-/* A page brings a background of its own, or needs none, and its parts come by themselves. */
-#menu.page,
-#menu.bare {
-  background: none;
-  opacity: 1;
 }
 #menu.on {
-  opacity: 1;
   pointer-events: auto;
+}
+/* Darkens the screen behind a card. The two fade apart: together they would take a buffer of the size of the screen. */
+#menu.dialog::before {
+  position: absolute;
+  inset: 0;
+  background: var(--menu-veil);
+  opacity: 0;
+  transition: opacity 240ms ease;
+  will-change: opacity;
+  content: '';
+}
+#menu.dialog.on::before {
+  opacity: 1;
 }
 
 .card {
+  position: relative; /* above the darkened screen */
   width: 620px;
   padding: 36px;
   border: 1px solid var(--panel-border);
   box-shadow: var(--edge);
   border-radius: calc(var(--radius) + 14px);
   background: rgba(var(--panel-rgb), 0.97);
-  transform: scale(0.9);
-  transition: transform var(--speed) var(--ease);
+  opacity: 0;
+  will-change: transform, opacity; /* made a layer only when it moves, it would hold the TV up */
+  transform: scale(0.92);
+  transition:
+    transform 200ms ease-in,
+    opacity 200ms ease-in;
 }
 #menu.on .card {
+  opacity: 1;
   transform: none;
+  transition:
+    transform var(--speed) var(--ease),
+    opacity 160ms ease;
 }
 .card h3 {
   margin-bottom: 26px;

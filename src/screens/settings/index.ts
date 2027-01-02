@@ -111,7 +111,7 @@ function renderSettings(): void {
 
 function placeNavThumb(): void {
   const thumb = root.querySelector<HTMLElement>('.nav-thumb');
-  if (thumb) placeThumb(thumb, root, '.category');
+  if (thumb) placeThumb(thumb, root, '.category', currentScreen() === 'settings');
 }
 
 focusMoved.on(() => {

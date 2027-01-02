@@ -24,13 +24,14 @@ const FELT_DIFFERENCE = 2;
 const HPA_TO_MMHG = 0.750062;
 
 const GROW: KeyframeAnimationOptions = { duration: 340, easing: GLIDE };
-const SHRINK: KeyframeAnimationOptions = { duration: 260, easing: GLIDE, fill: 'forwards' };
+/** Sets off softly too, so that the eye can follow the window into the widget. */
+const SHRINK: KeyframeAnimationOptions = { duration: 360, easing: 'cubic-bezier(0.4, 0, 0.1, 1)', fill: 'forwards' };
 
 /** Null while there is no forecast. */
 export function weatherPage(): HTMLElement | null {
   const data = forecast();
   if (!data) return null;
-  const page = h(
+  return h(
     'div.weather-page',
     h('div.weather-glass'),
     h(
@@ -54,8 +55,6 @@ export function weatherPage(): HTMLElement | null {
       ),
     ),
   );
-  bringIn(Array.from(page.querySelectorAll('.weather-buttons, .weather-head, .weather-card')));
-  return page;
 }
 
 /**
@@ -70,18 +69,30 @@ function bringIn(parts: Element[]): void {
   setTimeout(next, isMoving() ? GLASS_MS : 0);
 }
 
-/** From the widget to the window, or back. Only the glass changes its size: text would be distorted. */
-export function growFrom(page: HTMLElement, widget: HTMLElement | null, isClosing = false): void {
-  const glass = page.querySelector('.weather-glass');
-  if (!glass || !widget || !isMoving()) return;
-  const [from, to] = [widget.getBoundingClientRect(), glass.getBoundingClientRect()];
-  const small = {
-    opacity: 0,
-    transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
-  };
-  const large = { opacity: 1, transform: 'none' };
-  if (isClosing) glass.animate([large, small], SHRINK);
-  else glass.animate([small, { opacity: 1, offset: 0.35 }, large], GROW);
+/** The window comes out of the widget. Only the glass grows; the text follows once it is really on its way. */
+export async function growFrom(widget: DOMRect | undefined, page: HTMLElement): Promise<void> {
+  const [glass, body] = page.children;
+  const transform = placeOf(widget, body);
+  if (transform) await glass.animate([{ opacity: 0, transform }, { opacity: 1, offset: 0.35 }, {}], GROW).ready;
+  bringIn(Array.from(page.querySelectorAll('.weather-buttons, .weather-head, .weather-card')));
+}
+
+/** And back into it, with the text, which is gone before the main screen shows up. The glass turns into the widget. */
+export function shrinkInto(widget: DOMRect | undefined, page: HTMLElement): void {
+  const [glass, body] = page.children;
+  const transform = placeOf(widget, body);
+  if (!transform) return;
+  body.animate([{}, { transform }], SHRINK);
+  // It may still be growing, and sets off from where it is.
+  glass.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0, transform }], SHRINK);
+}
+
+/** What lays the window over the widget, or null when nothing is to move. The body has the size of the window. */
+function placeOf(widget: DOMRect | undefined, body: Element): string | null {
+  if (!widget || !isMoving()) return null;
+  const window = body.getBoundingClientRect();
+  const scale = `scale(${widget.width / window.width}, ${widget.height / window.height})`;
+  return `translate(${widget.left - window.left}px, ${widget.top - window.top}px) ${scale}`;
 }
 
 function now({ temperature, code, isDay, days: [today] }: Forecast): HTMLElement {

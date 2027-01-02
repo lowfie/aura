@@ -18,8 +18,8 @@ export interface Menu {
   entries: MenuEntry[];
 }
 
-/** A little longer than the fading in overlays.css and weatherPage.css. Cards and pages take too much memory to keep. */
-const FADE_MS = 400;
+/** Longer than any window takes to close, even when the TV sets off late. Cards and pages take too much memory to keep. */
+const CLOSING_MS = 550;
 
 const root = byId('menu');
 const layer = { roots: [root], onFocus: () => {} };
@@ -51,7 +51,7 @@ function show(kind: 'dialog' | 'bare' | 'page', content: HTMLElement, next: Menu
   clearTimeout(removal);
   root.className = kind;
   root.replaceChildren(content);
-  if (kind === 'page') void root.offsetWidth; // the background starts from nothing
+  void root.offsetWidth; // so that it comes in from its first state
   root.classList.add('on');
   enterLayer(layer, String(first));
 }
@@ -64,7 +64,7 @@ export function closeMenu(): void {
   afterClosing?.();
   afterClosing = null;
   clearTimeout(removal);
-  removal = window.setTimeout(() => root.replaceChildren(), FADE_MS);
+  removal = window.setTimeout(() => root.replaceChildren(), CLOSING_MS);
 }
 
 export const menuEntryOf = (element: HTMLElement): MenuEntry | undefined => shownEntries[Number(focusKey(element))];

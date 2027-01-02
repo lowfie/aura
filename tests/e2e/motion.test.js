@@ -104,16 +104,32 @@ test('the highlight of the categories glides to the chosen one', async () => {
   await tv.close();
 });
 
-test('what holds much text does not grow under the highlight, and no whole screen or pane fades', async () => {
+test('the highlight of the categories does not fly in from the one that was made ready behind the weather', async () => {
+  const tv = await openLauncher();
+  await tv.click('weather');
+  await wait(2300);
+  await tv.press('Escape');
+  await wait(700);
+  const gaps = await tv.page.evaluate(async () => {
+    const top = (selector) => document.querySelector(selector).getBoundingClientRect().top;
+    const seen = [];
+    document.querySelector('[data-focus="tab:settings"]').click();
+    for (let i = 0; i < 12; i++) {
+      seen.push(Math.round(Math.abs(top('.nav-thumb') - top('.category.active'))));
+      await new Promise(requestAnimationFrame);
+    }
+    return seen;
+  });
+  assert.ok(Math.max(...gaps) < 2, gaps.join(' '));
+  await tv.close();
+});
+
+test('what holds much text does not grow under the highlight, and no pane fades', async () => {
   const tv = await openLauncher();
   const styleOf = (selector, name) =>
     tv.page.evaluate((s, n) => getComputedStyle(document.querySelector(s))[n], selector, name);
-  await tv.click('weather');
-  await wait(700);
-  assert.equal(await styleOf('#main', 'opacity'), '0');
-  assert.doesNotMatch(await styleOf('#main', 'transitionProperty'), /opacity/);
-  await tv.press('Escape');
-  assert.equal(await tv.focusedKey(), 'weather');
+  await tv.pressUntil('ArrowUp', 'input:');
+  await tv.pressUntil('ArrowRight', 'weather');
   await wait(400);
   assert.equal(await styleOf('.weather.focus', 'transform'), 'none');
 
@@ -131,3 +147,29 @@ test('what holds much text does not grow under the highlight, and no whole scree
   assert.equal(await styleOf('#settings .line.focus', 'transform'), 'none');
   await tv.close();
 });
+
+const WINDOWS = {
+  'the weather': ['weather', '.weather-glass'],
+  'a menu': ['bar:inputs', '#menu .card'],
+  'the running apps': [null, '.running-apps'],
+};
+for (const [name, [opener, content]] of Object.entries(WINDOWS)) {
+  test(`${name} closes softly`, async () => {
+    const tv = await openLauncher();
+    await (opener ? tv.click(opener) : tv.press('Escape'));
+    await wait(1200);
+    const seen = await tv.page.evaluate(async (selector) => {
+      const opacities = [];
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 461, bubbles: true }));
+      for (let element; (element = document.querySelector(selector));) {
+        opacities.push(Number(getComputedStyle(element).opacity));
+        await new Promise(requestAnimationFrame);
+      }
+      return opacities;
+    }, content);
+    assert.ok(seen[0] > 0.8, `gone at once: ${seen[0]}`);
+    assert.ok(seen.filter((opacity) => opacity > 0.05 && opacity < 0.95).length > 2, seen.join(' '));
+    assert.equal(Math.round(seen[seen.length - 1] * 10), 0);
+    await tv.close();
+  });
+}

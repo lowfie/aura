@@ -17,6 +17,7 @@
 .weather-body {
   position: absolute;
   inset: 140px 170px 36px;
+  transform-origin: 0 0; /* see placeOf in page.ts */
 }
 .weather-glass {
   border: 1px solid var(--panel-border);
@@ -24,20 +25,12 @@
   background: rgba(var(--panel-rgb), var(--panel-alpha)); /* no sheen: see theme.css */
   box-shadow: var(--edge);
   opacity: 0;
-  transform-origin: 0 0;
   will-change: transform, opacity;
 }
 #menu.on .weather-glass {
   opacity: 1;
 }
 
-/*
- * Text on glass needs a calm background: the main screen makes room, the wallpaper and the snow stay.
- * It goes at once, since to fade it would take a buffer of the size of the screen.
- */
-.behind .main-screen {
-  opacity: 0;
-}
 .behind .veil {
   opacity: var(--veil-settings);
 }
@@ -58,7 +51,7 @@
 .weather-page .in {
   visibility: visible;
   animation: part-in 340ms var(--glide) backwards;
-  transition: opacity 180ms ease;
+  transition: opacity 120ms ease;
   will-change: transform, opacity;
 }
 #menu:not(.on) .weather-page .in {

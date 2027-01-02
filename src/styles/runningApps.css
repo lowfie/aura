@@ -1,11 +1,4 @@
-/*
- * The running apps lie on the wallpaper, like the page with all apps. To fade a whole screen the TV has to put
- * it together aside at every frame, and even a plain sheet of the full size costs it some of them. So the main
- * screen goes and comes in one go, and only what comes moves.
- */
-[data-window='running']:not(.behind):not([data-motion='reduced']) .main-screen {
-  animation: rise 260ms var(--glide);
-}
+/* The running apps lie on the wallpaper, like the page with all apps. */
 [data-window='running'].behind .veil {
   opacity: var(--veil-apps);
 }
@@ -19,17 +12,23 @@
   opacity: 1;
 }
 /* After one of them has been closed the others are there at once. */
-#overlays:not([data-motion='reduced']) .running-apps:not(.again) {
+#overlays:not([data-motion='reduced']) .on .running-apps:not(.again) {
   animation: cards-in 240ms var(--glide);
 }
-@keyframes rise {
-  from {
-    transform: translateY(28px);
-  }
+#overlays:not([data-motion='reduced']) #menu:not(.on) .running-apps {
+  animation: cards-out 130ms ease-in;
 }
 @keyframes cards-in {
   from {
     opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes cards-out {
+  from {
+    opacity: 1;
+  }
+  to {
     transform: translateY(28px);
   }
 }

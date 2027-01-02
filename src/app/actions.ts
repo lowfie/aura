@@ -7,7 +7,7 @@ import { launch, openTvSettings } from '../features/launch';
 import { closeRunningApp, runningApps, runningWindow } from '../features/runningApps';
 import { cancelMoving, movingKey, stopMoving } from '../features/tiles/mover';
 import { tileMenu } from '../features/tiles/tileMenu';
-import { growFrom, weatherPage } from '../features/weather/page';
+import { growFrom, shrinkInto, weatherPage } from '../features/weather/page';
 import { WEATHER_KEY } from '../features/weather/widget';
 import { t } from '../i18n';
 import { appByKey, inputByKey, type AppItem } from '../platform/homeChooser';
@@ -152,7 +152,8 @@ function hideMain(window: 'running' | 'weather', isHidden = true): void {
 function openWeather(): void {
   const page = weatherPage();
   if (!page) return;
-  const widget = () => findFocusable(screenElement('main'), WEATHER_KEY);
+  const widget = () => findFocusable(screenElement('main'), WEATHER_KEY)?.getBoundingClientRect();
+  const start = widget();
   menuOpener = WEATHER_KEY;
   hideMain('weather');
   openPage(
@@ -164,10 +165,10 @@ function openWeather(): void {
     ],
     () => {
       hideMain('weather', false);
-      growFrom(page, widget(), true);
+      shrinkInto(widget(), page);
     },
   );
-  growFrom(page, widget());
+  void growFrom(start, page);
   // The likely next step is made ready, so that it is only a slide.
   setTimeout(() => {
     if (!page.isConnected || !isMenuOpen()) return;
