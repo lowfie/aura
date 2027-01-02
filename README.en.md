@@ -12,7 +12,7 @@ A launcher in the style of Apple TV for rooted LG webOS TVs
 
 [Русский](README.md) · **English**
 
-<img src="docs/images/main.jpg" alt="The main screen with the New Year decorations" />
+<img src="docs/images/demo.gif" width="800" alt="Demo: the main screen, the weather, the apps and a change of wallpaper" />
 
 </div>
 
@@ -24,6 +24,8 @@ A launcher in the style of Apple TV for rooted LG webOS TVs
 - **Holidays:** snow, a garland and drawn figures appear by date; they can be turned off.
 - **Buttons and the pointer** of the Magic Remote work equally well.
 - English and Russian.
+
+![The main screen with the New Year decorations](docs/images/main.jpg)
 
 | Weather                                   | Settings                              |
 | ----------------------------------------- | ------------------------------------- |
