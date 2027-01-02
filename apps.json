@@ -1,0 +1,35 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1,
+    "prevUrl": null,
+    "nextUrl": null
+  },
+  "packages": [
+    {
+      "id": "org.aura.launcher",
+      "title": "Aura",
+      "iconUri": "https://raw.githubusercontent.com/lowfie/aura/v0.4.3/public/largeIcon.png",
+      "manifestUrl": "https://github.com/lowfie/aura/releases/download/v0.4.3/manifest.json",
+      "manifest": {
+        "id": "org.aura.launcher",
+        "version": "0.4.3",
+        "type": "web",
+        "title": "Aura",
+        "appDescription": "Лаунчер в стиле Apple TV / A launcher in the style of Apple TV",
+        "iconUri": "https://raw.githubusercontent.com/lowfie/aura/v0.4.3/public/largeIcon.png",
+        "sourceUrl": "https://github.com/lowfie/aura",
+        "rootRequired": true,
+        "ipkUrl": "https://github.com/lowfie/aura/releases/download/v0.4.3/org.aura.launcher_0.4.3_all.ipk",
+        "ipkHash": {
+          "sha256": "d1a0d87a9cf9fbbcf922f342d5e15cef00e76b3fe86a4db1f2b50653eef64804"
+        },
+        "ipkSize": 4056918
+      },
+      "shortDescription": "Лаунчер в стиле Apple TV / A launcher in the style of Apple TV",
+      "fullDescriptionUrl": "description.html"
+    }
+  ]
+}
