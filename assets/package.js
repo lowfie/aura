@@ -20,9 +20,10 @@ function tar(folder) {
   return execFileSync('tar', [...flags, '-czf', '-', '-C', folder, '.'], { maxBuffer: 1 << 28 });
 }
 
-/** The fonts and the client of Home Chooser may be passed on only together with their licenses. */
+/** Aura, the fonts and the client of Home Chooser may be passed on only together with their licenses. */
 function addLicenses(folder) {
   mkdirSync(folder);
+  cpSync(join(root, 'LICENSE'), join(folder, 'aura.txt'));
   for (const name of Object.keys(dependencies))
     cpSync(join(root, 'node_modules', name, 'LICENSE'), join(folder, `${name.split('/')[1]}.txt`));
   for (const name of ['LICENSE-home-chooser', 'NOTICE-home-chooser'])

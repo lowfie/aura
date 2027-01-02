@@ -73,6 +73,7 @@ The other documents are in Russian: [architecture](ARCHITECTURE.md), [contributi
 
 ## License
 
-[MIT](LICENSE). The Home Chooser client, the fonts and the photos have their own licenses, named above.
+[PolyForm Noncommercial 1.0.0](LICENSE): you may use, change and share Aura for noncommercial purposes, but not sell it
+or use it in a business. The Home Chooser client, the fonts and the photos have their own licenses, named above.
 
 Not affiliated with LG or Apple. Names of apps belong to their owners.

@@ -56,7 +56,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git checkout --quiet --force "$GITHUB_REF_NAME"
-          for tag in $(gh release list --limit 50 --json tagName --jq '.[].tagName'); do
+          for tag in $(gh release list --exclude-drafts --limit 50 --json tagName --jq '.[].tagName'); do
             body=$(gh release view "$tag" --json body --jq .body)
             case "$body" in '' | '**Full Changelog**'*) ;; *) continue ;; esac
             node assets/release-notes.js "$tag" > "$RUNNER_TEMP/notes.md" || continue
